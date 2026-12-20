@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR A-Level Physics: Projectile Motion Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for crisp numbers/equations -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ocr: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbars and smooth transitions */
+        body {
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .math-var {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+        .canvas-grid {
+            background-size: 20px 20px;
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+        }
+        .dark .canvas-grid {
+            background-image: 
+                linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(129, 140, 248, 0.08) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Progress Header -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                    <!-- Trajectory SVG Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 19c2-10 8-14 16-4m0 0v-4m0 4h-4" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight">Projectile Motion Trainer</h1>
+                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">OCR H556 (3.1.3)</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Standard gravity: <span class="font-mono font-medium">g = 9.81 m s⁻²</span> • Upwards taken as positive (+)</p>
+                </div>
+            </div>
+
+            <!-- Controls: Theme Toggle & Formula Reference -->
+            <div class="flex items-center gap-2">
+                <button id="toggleFormulaBtn" class="text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 font-medium transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    <span>OCR Formula Sheet</span>
+                </button>
+                <button id="themeToggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Level Selector Bar -->
+        <div class="bg-slate-100/80 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800">
+            <div class="max-w-6xl mx-auto px-4 py-2 overflow-x-auto">
+                <div class="flex items-center gap-2 min-w-max" id="levelTabs">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible OCR Formula Reference Drawer -->
+    <div id="formulaDrawer" class="hidden bg-indigo-50/90 dark:bg-indigo-950/60 border-b border-indigo-200 dark:border-indigo-900 transition-all">
+        <div class="max-w-6xl mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-indigo-100 dark:border-indigo-800/60 shadow-sm">
+                <h3 class="font-bold text-indigo-700 dark:text-indigo-300 text-xs uppercase tracking-wider mb-2">1. Vector Resolution</h3>
+                <p class="font-mono text-xs sm:text-sm mb-1">Horizontal: <span class="font-semibold text-emerald-600 dark:text-emerald-400">u<sub>x</sub> = u cos(&theta;)</span></p>
+                <p class="font-mono text-xs sm:text-sm">Vertical: <span class="font-semibold text-rose-600 dark:text-rose-400">u<sub>y</sub> = u sin(&theta;)</span></p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-indigo-100 dark:border-indigo-800/60 shadow-sm">
+                <h3 class="font-bold text-indigo-700 dark:text-indigo-300 text-xs uppercase tracking-wider mb-2">2. Horizontal Motion (a<sub>x</sub> = 0)</h3>
+                <p class="font-mono text-xs sm:text-sm mb-1">Velocity is constant: <span class="font-semibold">v<sub>x</sub> = u<sub>x</sub></span></p>
+                <p class="font-mono text-xs sm:text-sm">Range / Distance: <span class="font-semibold text-emerald-600 dark:text-emerald-400">s<sub>x</sub> = u<sub>x</sub> &times; t</span></p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-indigo-100 dark:border-indigo-800/60 shadow-sm">
+                <h3 class="font-bold text-indigo-700 dark:text-indigo-300 text-xs uppercase tracking-wider mb-2">3. Vertical SUVAT (a<sub>y</sub> = -9.81)</h3>
+                <div class="grid grid-cols-2 gap-1 font-mono text-xs">
+                    <span>v = u + at</span>
+                    <span>s = &frac12;(u + v)t</span>
+                    <span>s = ut + &frac12;at&sup2;</span>
+                    <span>v&sup2; = u&sup2; + 2as</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Visual Trajectory Canvas + Two-Column OCR SUVAT Helper -->
+        <div class="lg:col-span-6 flex flex-col gap-5">
+
+            <!-- Interactive Trajectory Visualizer Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                        <h2 class="font-semibold text-sm">Live Trajectory Visualizer</h2>
+                    </div>
+                    <button id="replayAnimBtn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Simulate Launch</span>
+                    </button>
+                </div>
+                <div class="relative w-full h-64 sm:h-72 canvas-grid bg-slate-50/50 dark:bg-slate-950/50" id="canvasContainer">
+                    <canvas id="trajectoryCanvas" class="w-full h-full block"></canvas>
+                </div>
+                <div class="px-4 py-2 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-500 inline-block"></span> Horizontal (x)</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Vertical (y)</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 border-b border-dashed border-indigo-500 inline-block"></span> Path</span>
+                    </div>
+                    <span id="canvasStatusText" class="font-mono text-[11px]">Ready to launch</span>
+                </div>
+            </div>
+
+            <!-- Scaffolded Two-Column OCR SUVAT Workspace -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                            <span>OCR Two-Column Split Workspace</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Always separate horizontal and vertical data before touching a formula.</p>
+                    </div>
+                    <span class="text-xs font-mono px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                        Link: Time (t)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Horizontal Column -->
+                    <div class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5">
+                        <div class="flex items-center justify-between border-b border-emerald-200/60 dark:border-emerald-800/50 pb-2 mb-2.5">
+                            <span class="font-bold text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Horizontal (x)</span>
+                            <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Constant v</span>
+                        </div>
+                        <ul class="space-y-1.5 font-mono text-xs sm:text-sm" id="suvatHorizontalList">
+                            <!-- Dynamically populated per question -->
+                        </ul>
+                    </div>
+
+                    <!-- Vertical Column -->
+                    <div class="rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-3.5">
+                        <div class="flex items-center justify-between border-b border-rose-200/60 dark:border-rose-800/50 pb-2 mb-2.5">
+                            <span class="font-bold text-xs uppercase tracking-wider text-rose-700 dark:text-rose-400">Vertical (y)</span>
+                            <span class="text-[11px] font-mono text-rose-600 dark:text-rose-400">SUVAT (+&uarr;)</span>
+                        </div>
+                        <ul class="space-y-1.5 font-mono text-xs sm:text-sm" id="suvatVerticalList">
+                            <!-- Dynamically populated per question -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Problem Statement, Progressive Hints & Interactive Input Form -->
+        <div class="lg:col-span-6 flex flex-col gap-5">
+
+            <!-- Question Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                <div>
+                    <!-- Level Header & New Numbers Button -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span id="levelBadge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                            Level 1 of 5
+                        </span>
+                        <button id="newNumbersBtn" class="text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            <span>New Numbers</span>
+                        </button>
+                    </div>
+
+                    <!-- Level Title & Encouragement Note -->
+                    <h2 id="questionTitle" class="text-lg sm:text-xl font-bold mb-2">Component Splitting Warm-Up</h2>
+                    <div id="questionScenario" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700/70 mb-5">
+                        <!-- Scenario text injected here -->
+                    </div>
+
+                    <!-- Step-by-Step Input Fields -->
+                    <form id="answerForm" class="space-y-4">
+                        <div id="inputsContainer" class="space-y-4">
+                            <!-- Input rows injected dynamically -->
+                        </div>
+
+                        <!-- Action Buttons Row -->
+                        <div class="pt-2 flex flex-wrap items-center gap-3">
+                            <button type="submit" id="checkBtn" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Check Answers</span>
+                            </button>
+
+                            <button type="button" id="hintBtn" class="px-4 py-3 rounded-xl border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-medium text-sm transition flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                <span id="hintBtnLabel">Need a Hint? (0/3)</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Progressive Hints Container -->
+                    <div id="hintsBox" class="hidden mt-5 space-y-2">
+                        <!-- Hints appear here one by one -->
+                    </div>
+
+                    <!-- Feedback & Worked Solution Box -->
+                    <div id="feedbackBox" class="hidden mt-5 rounded-xl p-4 border text-sm">
+                        <!-- Feedback & full OCR step-by-step worked solution injected here -->
+                    </div>
+                </div>
+
+                <!-- Bottom Next Level Navigation -->
+                <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <button id="prevLevelBtn" class="text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1 py-2 px-3 rounded-lg">
+                        &larr; Previous Level
+                    </button>
+                    <button id="nextLevelBtn" class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 py-2 px-4 rounded-xl transition flex items-center gap-1">
+                        Next Level &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * OCR A-Level Physics (H556) Projectile Motion Trainer
+         * Uses g = 9.81 m s^-2 strictly per OCR specification.
+         */
+        const G = 9.81;
+
+        // App State
+        const state = {
+            currentLevel: 0,
+            completedLevels: new Set(),
+            problem: null,
+            hintsRevealed: 0,
+            animProgress: 1, // 0 to 1 for trajectory animation
+            animFrameId: null,
+            isSolved: false
+        };
+
+        // Helper utilities
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const roundTo = (num, dp = 2) => Number(num.toFixed(dp));
+
+        /**
+         * 5 Progressive Levels Definition
+         * Each generator builds randomized, clean numbers, exact answers,
+         * two-column SUVAT previews, 3 progressive hints, and full worked solutions.
+         */
+        const LEVELS = [
+            {
+                id: 1,
+                shortTitle: "1. Vector Splitting",
+                title: "Level 1: Splitting Velocity into Components",
+                generate: () => {
+                    const u = randInt(14, 38);
+                    const theta = randInt(20, 65);
+                    const ux = u * Math.cos(toRad(theta));
+                    const uy = u * Math.sin(toRad(theta));
+
+                    return {
+                        type: 'components',
+                        u, theta, h: 0,
+                        ux, uy,
+                        totalTime: (2 * uy) / G,
+                        maxHeight: (uy * uy) / (2 * G),
+                        range: ux * ((2 * uy) / G),
+                        scenario: `Before touching any SUVAT equations, every angled projectile problem starts with one simple step: splitting the initial velocity vector.<br><br>A ball is kicked from flat ground with an initial speed of <strong class="font-mono text-indigo-600 dark:text-indigo-400">${u} m s⁻¹</strong> at an angle of <strong class="font-mono text-indigo-600 dark:text-indigo-400">${theta}°</strong> above the horizontal.`,
+                        suvatX: [
+                            `a<sub>x</sub> = 0 m s⁻²`,
+                            `u<sub>x</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Find in part a)</span>`,
+                            `v<sub>x</sub> = u<sub>x</sub> (constant)`
+                        ],
+                        suvatY: [
+                            `a<sub>y</sub> = -9.81 m s⁻²`,
+                            `u<sub>y</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Find in part b)</span>`,
+                            `v<sub>y</sub> = 0 at peak`
+                        ],
+                        questions: [
+                            {
+                                id: 'ux',
+                                label: '(a) Initial horizontal velocity (uₓ)',
+                                unit: 'm s⁻¹',
+                                answer: ux,
+                                pitfallCheck: (val) => Math.abs(val - uy) < 0.3 ? "Looks like you used sin(θ) instead of cos(θ)! Horizontal is adjacent to the angle." : null
+                            },
+                            {
+                                id: 'uy',
+                                label: '(b) Initial vertical velocity (uᵧ)',
+                                unit: 'm s⁻¹',
+                                answer: uy,
+                                pitfallCheck: (val) => Math.abs(val - ux) < 0.3 ? "Looks like you used cos(θ) instead of sin(θ)! Vertical is opposite the angle." : null
+                            }
+                        ],
+                        hints: [
+                            "Step 1 (Visualise the right-angled triangle): The initial velocity u is the hypotenuse. The horizontal component uₓ is adjacent to the angle θ, while uᵧ is opposite θ.",
+                            "Step 2 (Choose trigonometry): Adjacent uses cosine (uₓ = u cos θ), and Opposite uses sine (uᵧ = u sin θ).",
+                            `Step 3 (Substitute): uₓ = ${u} × cos(${theta}°) and uᵧ = ${u} × sin(${theta}°). Make sure your calculator is in Degrees mode!`
+                        ],
+                        workedSolution: `
+                            <p class="font-semibold mb-1">OCR Step-by-Step Solution:</p>
+                            <ul class="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
+                                <li><strong>Horizontal (x):</strong> u<sub>x</sub> = u cos(&theta;) = ${u} &times; cos(${theta}&deg;) = <strong>${roundTo(ux, 2)} m s⁻¹</strong></li>
+                                <li><strong>Vertical (y):</strong> u<sub>y</sub> = u sin(&theta;) = ${u} &times; sin(${theta}&deg;) = <strong>${roundTo(uy, 2)} m s⁻¹</strong></li>
+                            </ul>
+                        `
+                    };
+                }
+            },
+            {
+                id: 2,
+                shortTitle: "2. Horizontal Cliff",
+                title: "Level 2: Horizontal Launch off a Cliff",
+                generate: () => {
+                    const u = randInt(8, 24);
+                    const h = randInt(15, 65);
+                    // sy = -h, uy = 0, ay = -g => -h = 0 - 0.5*g*t^2 => t = sqrt(2h/g)
+                    const t = Math.sqrt((2 * h) / G);
+                    const sx = u * t;
+
+                    return {
+                        type: 'cliff_horizontal',
+                        u, theta: 0, h,
+                        ux: u, uy: 0,
+                        totalTime: t,
+                        maxHeight: h,
+                        range: sx,
+                        scenario: `When an object rolls horizontally off a ledge, it has <strong>zero initial vertical velocity</strong> (<span class="font-mono">u<sub>y</sub> = 0</span>).<br><br>A marble rolls horizontally off the edge of a table/cliff of height <strong class="font-mono text-indigo-600 dark:text-indigo-400">${h} m</strong> at a constant horizontal speed of <strong class="font-mono text-indigo-600 dark:text-indigo-400">${u} m s⁻¹</strong>.`,
+                        suvatX: [
+                            `a<sub>x</sub> = 0 m s⁻²`,
+                            `u<sub>x</sub> = ${u} m s⁻¹`,
+                            `s<sub>x</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part b)</span>`,
+                            `t = <span class="text-indigo-600 dark:text-indigo-400">shared from y</span>`
+                        ],
+                        suvatY: [
+                            `s<sub>y</sub> = -${h} m (downwards)`,
+                            `u<sub>y</sub> = 0 m s⁻¹`,
+                            `a<sub>y</sub> = -9.81 m s⁻²`,
+                            `t = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part a)</span>`
+                        ],
+                        questions: [
+                            {
+                                id: 't',
+                                label: '(a) Time taken to hit the ground (t)',
+                                unit: 's',
+                                answer: t,
+                                pitfallCheck: (val) => Math.abs(val - (h / u)) < 0.2 ? "Careful! Don't divide height h by horizontal speed u. Time to fall depends ONLY on vertical gravity." : null
+                            },
+                            {
+                                id: 'sx',
+                                label: '(b) Horizontal distance from base of cliff (sₓ)',
+                                unit: 'm',
+                                answer: sx,
+                                pitfallCheck: null
+                            }
+                        ],
+                        hints: [
+                            "Step 1 (Which column finds time?): Look at the Vertical (y) column. You know sᵧ = -h, uᵧ = 0, and aᵧ = -9.81 m s⁻². That's 3 knowns—enough to find t!",
+                            "Step 2 (Pick vertical SUVAT): Use s = ut + ½at². Since uᵧ = 0, this simplifies to -h = ½(-9.81)t².",
+                            `Step 3 (Solve & link): t = √(2 × ${h} / 9.81). Once you have t, carry it into the Horizontal column: sₓ = uₓ × t = ${u} × t.`
+                        ],
+                        workedSolution: `
+                            <p class="font-semibold mb-1">OCR Step-by-Step Solution:</p>
+                            <ul class="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
+                                <li><strong>Vertical (find t):</strong> s<sub>y</sub> = u<sub>y</sub>t + &frac12;a<sub>y</sub>t&sup2; &rArr; -${h} = 0 + &frac12;(-9.81)t&sup2;</li>
+                                <li>t = &radic;(2 &times; ${h} / 9.81) = <strong>${roundTo(t, 2)} s</strong></li>
+                                <li><strong>Horizontal (find s<sub>x</sub>):</strong> s<sub>x</sub> = u<sub>x</sub> &times; t = ${u} &times; ${roundTo(t, 3)} = <strong>${roundTo(sx, 2)} m</strong></li>
+                            </ul>
+                        `
+                    };
+                }
+            },
+            {
+                id: 3,
+                shortTitle: "3. Ground-to-Ground",
+                title: "Level 3: Symmetrical Ground-to-Ground Arc",
+                generate: () => {
+                    const u = randInt(18, 35);
+                    const theta = randInt(25, 60);
+                    const ux = u * Math.cos(toRad(theta));
+                    const uy = u * Math.sin(toRad(theta));
+                    const hMax = (uy * uy) / (2 * G);
+                    const tTotal = (2 * uy) / G;
+                    const range = ux * tTotal;
+
+                    return {
+                        type: 'ground_symmetrical',
+                        u, theta, h: 0,
+                        ux, uy,
+                        totalTime: tTotal,
+                        maxHeight: hMax,
+                        range,
+                        scenario: `A golf ball is struck from level ground with an initial velocity of <strong class="font-mono text-indigo-600 dark:text-indigo-400">${u} m s⁻¹</strong> at <strong class="font-mono text-indigo-600 dark:text-indigo-400">${theta}°</strong> above the horizontal.<br><br>Remember: at the very peak of its flight, vertical velocity <span class="font-mono">v<sub>y</sub> = 0</span>, and when it lands back on level ground, total vertical displacement <span class="font-mono">s<sub>y</sub> = 0</span>.`,
+                        suvatX: [
+                            `a<sub>x</sub> = 0 m s⁻²`,
+                            `u<sub>x</sub> = ${u} cos(${theta}°)`,
+                            `s<sub>x</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part c)</span>`,
+                            `t = t<sub>total</sub>`
+                        ],
+                        suvatY: [
+                            `u<sub>y</sub> = ${u} sin(${theta}°)`,
+                            `a<sub>y</sub> = -9.81 m s⁻²`,
+                            `At peak: v<sub>y</sub> = 0, s<sub>y</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (a)</span>`,
+                            `Landing: s<sub>y</sub> = 0, t = <span class="text-amber-600 dark:text-amber-400 font-bold">? (b)</span>`
+                        ],
+                        questions: [
+                            {
+                                id: 'hMax',
+                                label: '(a) Maximum height reached (sᵧ at peak)',
+                                unit: 'm',
+                                answer: hMax,
+                                pitfallCheck: (val) => Math.abs(val - ((u * u) / (2 * G))) < 0.5 ? "Did you use the full speed u instead of the vertical component uᵧ = u sin(θ)?" : null
+                            },
+                            {
+                                id: 'tTotal',
+                                label: '(b) Total time of flight (t)',
+                                unit: 's',
+                                answer: tTotal,
+                                pitfallCheck: (val) => Math.abs(val - (tTotal / 2)) < 0.15 ? "You found the time to reach the peak! Double it for the full symmetrical flight." : null
+                            },
+                            {
+                                id: 'range',
+                                label: '(c) Total horizontal range (sₓ)',
+                                unit: 'm',
+                                answer: range,
+                                pitfallCheck: null
+                            }
+                        ],
+                        hints: [
+                            `Step 1 (Split u first): uₓ = ${u} cos(${theta}°) = ${roundTo(ux, 2)} m s⁻¹ and uᵧ = ${u} sin(${theta}°) = ${roundTo(uy, 2)} m s⁻¹.`,
+                            "Step 2 (Max Height): At the peak, vᵧ = 0. Use vᵧ² = uᵧ² + 2aᵧsᵧ with aᵧ = -9.81 m s⁻² to solve for sᵧ.",
+                            "Step 3 (Total Time & Range): For full flight, sᵧ = 0. Use 0 = uᵧt + ½(-9.81)t² (or double the time to peak: t = 2uᵧ / g). Finally, Range sₓ = uₓ × t_total."
+                        ],
+                        workedSolution: `
+                            <p class="font-semibold mb-1">OCR Step-by-Step Solution:</p>
+                            <ul class="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
+                                <li><strong>Components:</strong> u<sub>x</sub> = ${roundTo(ux, 2)} m s⁻¹, u<sub>y</sub> = ${roundTo(uy, 2)} m s⁻¹</li>
+                                <li><strong>(a) Max Height (v<sub>y</sub> = 0):</strong> 0 = (${roundTo(uy, 2)})&sup2; + 2(-9.81)s<sub>y</sub> &rArr; s<sub>y</sub> = <strong>${roundTo(hMax, 2)} m</strong></li>
+                                <li><strong>(b) Total Time (s<sub>y</sub> = 0):</strong> t = 2u<sub>y</sub> / 9.81 = <strong>${roundTo(tTotal, 2)} s</strong></li>
+                                <li><strong>(c) Horizontal Range:</strong> s<sub>x</sub> = u<sub>x</sub> &times; t = ${roundTo(ux, 2)} &times; ${roundTo(tTotal, 3)} = <strong>${roundTo(range, 2)} m</strong></li>
+                            </ul>
+                        `
+                    };
+                }
+            },
+            {
+                id: 4,
+                shortTitle: "4. Elevated Launch",
+                title: "Level 4: Angled Launch from an Elevated Platform",
+                generate: () => {
+                    const h = randInt(12, 35);
+                    const u = randInt(14, 26);
+                    const theta = randInt(20, 45);
+                    const ux = u * Math.cos(toRad(theta));
+                    const uy = u * Math.sin(toRad(theta));
+
+                    // sy = -h => -h = uy*t - 0.5*g*t^2 => 0.5*g*t^2 - uy*t - h = 0
+                    const aQuad = 0.5 * G;
+                    const bQuad = -uy;
+                    const cQuad = -h;
+                    const tTotal = (-bQuad + Math.sqrt(bQuad * bQuad - 4 * aQuad * cQuad)) / (2 * aQuad);
+                    const range = ux * tTotal;
+                    const maxHeight = h + (uy * uy) / (2 * G);
+
+                    return {
+                        type: 'cliff_angled',
+                        u, theta, h,
+                        ux, uy,
+                        totalTime: tTotal,
+                        maxHeight,
+                        range,
+                        scenario: `This is a classic OCR exam separator! Because the projectile lands <strong>below</strong> its launch point, its net vertical displacement is negative (<span class="font-mono">s<sub>y</sub> = -${h} m</span>).<br><br>A stone is thrown from the top of a <strong class="font-mono text-indigo-600 dark:text-indigo-400">${h} m</strong> high cliff at <strong class="font-mono text-indigo-600 dark:text-indigo-400">${u} m s⁻¹</strong> at an angle of <strong class="font-mono text-indigo-600 dark:text-indigo-400">${theta}°</strong> <em>above</em> the horizontal.`,
+                        suvatX: [
+                            `a<sub>x</sub> = 0 m s⁻²`,
+                            `u<sub>x</sub> = ${u} cos(${theta}°)`,
+                            `s<sub>x</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part b)</span>`,
+                            `t = <span class="text-indigo-600 dark:text-indigo-400">from vertical</span>`
+                        ],
+                        suvatY: [
+                            `s<sub>y</sub> = -${h} m (CRITICAL!)`,
+                            `u<sub>y</sub> = +${u} sin(${theta}°)`,
+                            `a<sub>y</sub> = -9.81 m s⁻²`,
+                            `t = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part a)</span>`
+                        ],
+                        questions: [
+                            {
+                                id: 'tTotal',
+                                label: '(a) Total time to hit the ground below (t)',
+                                unit: 's',
+                                answer: tTotal,
+                                pitfallCheck: (val) => Math.abs(val - ((2 * uy) / G)) < 0.2 ? "You found the time to return to cliff height, ignoring the extra drop of " + h + " m!" : null
+                            },
+                            {
+                                id: 'range',
+                                label: '(b) Horizontal distance from cliff base (sₓ)',
+                                unit: 'm',
+                                answer: range,
+                                pitfallCheck: null
+                            }
+                        ],
+                        hints: [
+                            `Step 1 (Sign convention): Taking upwards as positive (+), uᵧ = +${roundTo(uy, 2)} m s⁻¹, aᵧ = -9.81 m s⁻², and net vertical displacement sᵧ = -${h} m.`,
+                            `Step 2 (Set up quadratic or 2-stage): Using sᵧ = uᵧt + ½aᵧt² gives -${h} = ${roundTo(uy, 2)}t - 4.905t², so 4.905t² - ${roundTo(uy, 2)}t - ${h} = 0. (Alternatively: find vᵧ at impact via vᵧ² = uᵧ² + 2aᵧsᵧ, noting vᵧ is negative, then use t = (vᵧ - uᵧ)/aᵧ).`,
+                            `Step 3 (Range): Once you find the positive root for t, multiply by uₓ = ${roundTo(ux, 2)} m s⁻¹ to get sₓ.`
+                        ],
+                        workedSolution: `
+                            <p class="font-semibold mb-1">OCR Step-by-Step Solution (2-Stage Method):</p>
+                            <ul class="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
+                                <li><strong>Components:</strong> u<sub>x</sub> = ${roundTo(ux, 2)} m s⁻¹, u<sub>y</sub> = +${roundTo(uy, 2)} m s⁻¹</li>
+                                <li><strong>Vertical impact speed (v<sub>y</sub>):</strong> v<sub>y</sub>&sup2; = (${roundTo(uy, 2)})&sup2; + 2(-9.81)(-${h}) &rArr; v<sub>y</sub> = -${roundTo(Math.sqrt(uy*uy + 2*G*h), 2)} m s⁻¹</li>
+                                <li><strong>(a) Total time:</strong> t = (v<sub>y</sub> - u<sub>y</sub>) / (-9.81) = <strong>${roundTo(tTotal, 2)} s</strong></li>
+                                <li><strong>(b) Horizontal distance:</strong> s<sub>x</sub> = ${roundTo(ux, 2)} &times; ${roundTo(tTotal, 3)} = <strong>${roundTo(range, 2)} m</strong></li>
+                            </ul>
+                        `
+                    };
+                }
+            },
+            {
+                id: 5,
+                shortTitle: "5. OCR Exam Target",
+                title: "Level 5: OCR Exam Challenge (Clearing an Obstacle)",
+                generate: () => {
+                    // Generate a realistic football/rugby crossbar or wall scenario
+                    const u = randInt(22, 32);
+                    const theta = randInt(28, 48);
+                    const ux = u * Math.cos(toRad(theta));
+                    const uy = u * Math.sin(toRad(theta));
+                    const tTotal = (2 * uy) / G;
+                    const fullRange = ux * tTotal;
+
+                    // Choose a wall distance around 60-80% of full range
+                    const wallX = Math.round(fullRange * (randInt(58, 78) / 100));
+                    const tAtWall = wallX / ux;
+                    const heightAtWall = uy * tAtWall - 0.5 * G * tAtWall * tAtWall;
+                    // Set obstacle height either slightly below or slightly above ball height
+                    const clears = Math.random() > 0.45;
+                    const wallH = clears
+                        ? Math.max(1.5, roundTo(heightAtWall - (randInt(8, 22) / 10), 1))
+                        : roundTo(heightAtWall + (randInt(8, 22) / 10), 1);
+
+                    return {
+                        type: 'obstacle',
+                        u, theta, h: 0,
+                        ux, uy,
+                        totalTime: tTotal,
+                        maxHeight: (uy * uy) / (2 * G),
+                        range: fullRange,
+                        wallX, wallH, heightAtWall,
+                        scenario: `In high-mark OCR questions, you are given a specific horizontal distance and asked to find the height at that exact point.<br><br>A rugby ball is kicked from ground level at <strong class="font-mono text-indigo-600 dark:text-indigo-400">${u} m s⁻¹</strong> at <strong class="font-mono text-indigo-600 dark:text-indigo-400">${theta}°</strong> above the horizontal towards a crossbar located <strong class="font-mono text-indigo-600 dark:text-indigo-400">${wallX} m</strong> away horizontally (crossbar height = <strong class="font-mono">${wallH} m</strong>).`,
+                        suvatX: [
+                            `a<sub>x</sub> = 0 m s⁻²`,
+                            `u<sub>x</sub> = ${u} cos(${theta}°)`,
+                            `s<sub>x</sub> = ${wallX} m (target!)`,
+                            `t = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part a)</span>`
+                        ],
+                        suvatY: [
+                            `u<sub>y</sub> = ${u} sin(${theta}°)`,
+                            `a<sub>y</sub> = -9.81 m s⁻²`,
+                            `t = <span class="text-indigo-600 dark:text-indigo-400">from horizontal</span>`,
+                            `s<sub>y</sub> = <span class="text-amber-600 dark:text-amber-400 font-bold">? (Part b)</span>`
+                        ],
+                        questions: [
+                            {
+                                id: 'tWall',
+                                label: `(a) Time taken to reach horizontal distance ${wallX} m (t)`,
+                                unit: 's',
+                                answer: tAtWall,
+                                pitfallCheck: null
+                            },
+                            {
+                                id: 'yWall',
+                                label: `(b) Vertical height of the ball at ${wallX} m (sᵧ)`,
+                                unit: 'm',
+                                answer: heightAtWall,
+                                pitfallCheck: (val) => val < 0 ? "Check your signs! Did you use +9.81 instead of -9.81 for gravity?" : null
+                            }
+                        ],
+                        hints: [
+                            `Step 1 (Work backwards from Horizontal!): Unlike previous levels, here you KNOW the horizontal distance sₓ = ${wallX} m. Use t = sₓ / uₓ to find the exact time the ball reaches the crossbar.`,
+                            `Step 2 (Plug t into Vertical SUVAT): Now take that exact time t and substitute it into sᵧ = uᵧt + ½aᵧt² with uᵧ = ${roundTo(uy, 2)} m s⁻¹ and aᵧ = -9.81 m s⁻².`,
+                            `Step 3 (Compare with crossbar): Once you find sᵧ, compare it against the ${wallH} m crossbar height to see if it clears!`
+                        ],
+                        workedSolution: `
+                            <p class="font-semibold mb-1">OCR Step-by-Step Solution:</p>
+                            <ul class="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
+                                <li><strong>Components:</strong> u<sub>x</sub> = ${roundTo(ux, 2)} m s⁻¹, u<sub>y</sub> = ${roundTo(uy, 2)} m s⁻¹</li>
+                                <li><strong>(a) Time to reach ${wallX} m:</strong> t = s<sub>x</sub> / u<sub>x</sub> = ${wallX} / ${roundTo(ux, 2)} = <strong>${roundTo(tAtWall, 2)} s</strong></li>
+                                <li><strong>(b) Height at t = ${roundTo(tAtWall, 2)} s:</strong> s<sub>y</sub> = (${roundTo(uy, 2)} &times; ${roundTo(tAtWall, 3)}) + &frac12;(-9.81)(${roundTo(tAtWall, 3)})&sup2; = <strong>${roundTo(heightAtWall, 2)} m</strong></li>
+                                <li><strong>Conclusion:</strong> Since ${roundTo(heightAtWall, 2)} m is ${heightAtWall > wallH ? 'greater' : 'less'} than ${wallH} m, the ball <strong>${heightAtWall > wallH ? 'CLEARS the crossbar!' : 'DOES NOT clear the crossbar.'}</strong></li>
+                            </ul>
+                        `
+                    };
+                }
+            }
+        ];
+
+        // DOM Elements
+        const levelTabsEl = document.getElementById('levelTabs');
+        const levelBadgeEl = document.getElementById('levelBadge');
+        const questionTitleEl = document.getElementById('questionTitle');
+        const questionScenarioEl = document.getElementById('questionScenario');
+        const suvatHorizontalListEl = document.getElementById('suvatHorizontalList');
+        const suvatVerticalListEl = document.getElementById('suvatVerticalList');
+        const inputsContainerEl = document.getElementById('inputsContainer');
+        const answerFormEl = document.getElementById('answerForm');
+        const hintBtnEl = document.getElementById('hintBtn');
+        const hintBtnLabelEl = document.getElementById('hintBtnLabel');
+        const hintsBoxEl = document.getElementById('hintsBox');
+        const feedbackBoxEl = document.getElementById('feedbackBox');
+        const prevLevelBtnEl = document.getElementById('prevLevelBtn');
+        const nextLevelBtnEl = document.getElementById('nextLevelBtn');
+        const newNumbersBtnEl = document.getElementById('newNumbersBtn');
+        const replayAnimBtnEl = document.getElementById('replayAnimBtn');
+        const canvasStatusTextEl = document.getElementById('canvasStatusText');
+        const canvas = document.getElementById('trajectoryCanvas');
+        const ctx = canvas.getContext('2d');
+
+        /**
+         * Render Top Level Tabs
+         */
+        function renderLevelTabs() {
+            levelTabsEl.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const isActive = idx === state.currentLevel;
+                const isDone = state.completedLevels.has(idx);
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 border ${
+                    isActive
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : isDone
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+                }`;
+                btn.innerHTML = `
+                    ${isDone ? '<span class="text-emerald-500 font-bold">&#10003;</span>' : ''}
+                    <span>${lvl.shortTitle}</span>
+                `;
+                btn.addEventListener('click', () => loadLevel(idx));
+                levelTabsEl.appendChild(btn);
+            });
+        }
+
+        /**
+         * Load a specific level and generate fresh problem values
+         */
+        function loadLevel(index) {
+            state.currentLevel = index;
+            state.hintsRevealed = 0;
+            state.isSolved = false;
+            state.problem = LEVELS[index].generate();
+
+            renderLevelTabs();
+
+            // Update Header & Scenario
+            levelBadgeEl.textContent = `Level ${index + 1} of ${LEVELS.length}`;
+            questionTitleEl.textContent = LEVELS[index].title;
+            questionScenarioEl.innerHTML = state.problem.scenario;
+
+            // Populate Two-Column OCR SUVAT Helper
+            suvatHorizontalListEl.innerHTML = state.problem.suvatX.map(item => `<li>${item}</li>`).join('');
+            suvatVerticalListEl.innerHTML = state.problem.suvatY.map(item => `<li>${item}</li>`).join('');
+
+            // Build Input Fields
+            inputsContainerEl.innerHTML = '';
+            state.problem.questions.forEach((q) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col gap-1.5';
+                wrapper.innerHTML = `
+                    <label for="input_${q.id}" class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                        <span>${q.label}</span>
+                        <span class="text-xs font-normal text-slate-400">2 d.p. or 3 s.f.</span>
+                    </label>
+                    <div class="relative flex items-center">
+                        <input 
+                            type="number" 
+                            step="any" 
+                            id="input_${q.id}" 
+                            required
+                            placeholder="Enter value..." 
+                            class="w-full font-mono text-base px-4 py-2.5 pr-16 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                        />
+                        <span class="absolute right-3.5 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 pointer-events-none">
+                            ${q.unit}
+                        </span>
+                    </div>
+                    <p id="msg_${q.id}" class="text-xs hidden"></p>
+                `;
+                inputsContainerEl.appendChild(wrapper);
+            });
+
+            // Reset Hints & Feedback
+            hintsBoxEl.innerHTML = '';
+            hintsBoxEl.classList.add('hidden');
+            hintBtnLabelEl.textContent = `Need a Hint? (0/${state.problem.hints.length})`;
+            hintBtnEl.disabled = false;
+            hintBtnEl.classList.remove('opacity-50');
+
+            feedbackBoxEl.innerHTML = '';
+            feedbackBoxEl.classList.add('hidden');
+
+            // Update Nav Buttons
+            prevLevelBtnEl.disabled = index === 0;
+            nextLevelBtnEl.textContent = index === LEVELS.length - 1 ? 'Restart from Level 1' : 'Next Level →';
+
+            // Trigger initial trajectory preview animation
+            startTrajectoryAnimation(0.35); // Show initial vector & partial arc preview
+        }
+
+        /**
+         * Reveal next progressive hint
+         */
+        hintBtnEl.addEventListener('click', () => {
+            const hints = state.problem.hints;
+            if (state.hintsRevealed < hints.length) {
+                hintsBoxEl.classList.remove('hidden');
+                const hintCard = document.createElement('div');
+                hintCard.className = 'p-3 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-amber-900 dark:text-amber-100';
+                hintCard.innerHTML = hints[state.hintsRevealed];
+                hintsBoxEl.appendChild(hintCard);
+
+                state.hintsRevealed++;
+                hintBtnLabelEl.textContent = `Need a Hint? (${state.hintsRevealed}/${hints.length})`;
+                if (state.hintsRevealed === hints.length) {
+                    hintBtnEl.disabled = true;
+                    hintBtnEl.classList.add('opacity-50');
+                }
+                // Animate slightly further to give visual intuition
+                startTrajectoryAnimation(Math.min(1, 0.35 + state.hintsRevealed * 0.25));
+            }
+        });
+
+        /**
+         * Answer Checking Logic with +/- 2.5% Tolerance for OCR Rounding
+         */
+        answerFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let allCorrect = true;
+
+            state.problem.questions.forEach((q) => {
+                const inputEl = document.getElementById(`input_${q.id}`);
+                const msgEl = document.getElementById(`msg_${q.id}`);
+                const userVal = parseFloat(inputEl.value);
+
+                if (isNaN(userVal)) {
+                    allCorrect = false;
+                    return;
+                }
+
+                // Allow 2.5% tolerance or +/- 0.05 absolute tolerance for small numbers
+                const tolerance = Math.max(0.05, Math.abs(q.answer) * 0.025);
+                const isRight = Math.abs(userVal - q.answer) <= tolerance;
+
+                msgEl.classList.remove('hidden');
+                if (isRight) {
+                    inputEl.classList.remove('border-rose-500', 'border-slate-300', 'dark:border-slate-700');
+                    inputEl.classList.add('border-emerald-500', 'bg-emerald-50/30', 'dark:bg-emerald-950/20');
+                    msgEl.className = 'text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-1';
+                    msgEl.textContent = `✓ Spot on! Exact value: ${roundTo(q.answer, 2)} ${q.unit}`;
+                } else {
+                    allCorrect = false;
+                    inputEl.classList.remove('border-emerald-500');
+                    inputEl.classList.add('border-rose-500', 'bg-rose-50/30', 'dark:bg-rose-950/20');
+                    msgEl.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 mt-1';
+                    const customTip = q.pitfallCheck ? q.pitfallCheck(userVal) : null;
+                    msgEl.textContent = customTip
+                        ? `✗ Not quite (${userVal} ${q.unit}). ${customTip}`
+                        : `✗ Not quite (${userVal} ${q.unit}). Check your signs, trig function, or g = 9.81 m s⁻².`;
+                }
+            });
+
+            // Animate full trajectory on submission
+            startTrajectoryAnimation(1);
+
+            feedbackBoxEl.classList.remove('hidden');
+            if (allCorrect) {
+                state.isSolved = true;
+                state.completedLevels.add(state.currentLevel);
+                renderLevelTabs();
+
+                feedbackBoxEl.className = 'mt-5 rounded-xl p-4 border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-slate-800 dark:text-slate-100 text-sm';
+                feedbackBoxEl.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold mb-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Level ${state.currentLevel + 1} Mastered!</span>
+                    </div>
+                    ${state.problem.workedSolution}
+                `;
+            } else {
+                feedbackBoxEl.className = 'mt-5 rounded-xl p-4 border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/30 text-slate-800 dark:text-slate-100 text-sm';
+                feedbackBoxEl.innerHTML = `
+                    <p class="font-semibold text-rose-700 dark:text-rose-300 mb-1">Almost there—check the highlighted box above!</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Use the <strong>Need a Hint?</strong> button if you want a nudge on which SUVAT equation to pick, or adjust your value and click Check Answers again.</p>
+                `;
+            }
+        });
+
+        /**
+         * Canvas Resize & Live Physics Trajectory Drawing
+         */
+        function resizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+            drawTrajectory(state.animProgress);
+        }
+
+        function startTrajectoryAnimation(targetProgress = 1) {
+            if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+            let current = 0;
+            canvasStatusTextEl.textContent = "Simulating flight...";
+
+            function step() {
+                current += 0.03;
+                if (current >= targetProgress) {
+                    state.animProgress = targetProgress;
+                    drawTrajectory(targetProgress);
+                    canvasStatusTextEl.textContent = targetProgress >= 1
+                        ? `Flight time: ${roundTo(state.problem.totalTime, 2)} s | Range: ${roundTo(state.problem.range, 1)} m`
+                        : "Initial vectors shown";
+                    return;
+                }
+                state.animProgress = current;
+                drawTrajectory(current);
+                state.animFrameId = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function drawTrajectory(progress) {
+            if (!state.problem) return;
+            const container = document.getElementById('canvasContainer');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            const isDark = document.documentElement.classList.contains('dark');
+
+            ctx.clearRect(0, 0, w, h);
+
+            const p = state.problem;
+            const padLeft = 48;
+            const padRight = 36;
+            const padTop = 32;
+            const padBottom = 34;
+
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            // Determine world bounds with breathing room
+            const worldMaxX = Math.max(p.range * 1.15, 10);
+            const worldMaxY = Math.max(p.maxHeight * 1.25, p.h * 1.25, 8);
+
+            const toCanvasX = (x) => padLeft + (x / worldMaxX) * plotW;
+            const toCanvasY = (y) => h - padBottom - (y / worldMaxY) * plotH;
+
+            // 1. Draw Ground Line
+            ctx.strokeStyle = isDark ? '#475569' : '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padLeft - 15, toCanvasY(0));
+            ctx.lineTo(w - padRight + 15, toCanvasY(0));
+            ctx.stroke();
+
+            // 2. Draw Cliff / Platform if h > 0
+            const launchX = toCanvasX(0);
+            const launchY = toCanvasY(p.h);
+            if (p.h > 0) {
+                ctx.fillStyle = isDark ? 'rgba(99, 102, 241, 0.18)' : 'rgba(99, 102, 241, 0.12)';
+                ctx.strokeStyle = '#6366f1';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(padLeft - 24, launchY, 24, toCanvasY(0) - launchY);
+                ctx.strokeRect(padLeft - 24, launchY, 24, toCanvasY(0) - launchY);
+
+                // Height label
+                ctx.fillStyle = isDark ? '#c7d2fe' : '#4338ca';
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillText(`h=${p.h}m`, padLeft - 44, (launchY + toCanvasY(0)) / 2);
+            }
+
+            // 3. Draw Obstacle / Crossbar if Level 5
+            if (p.type === 'obstacle') {
+                const obsX = toCanvasX(p.wallX);
+                const obsTopY = toCanvasY(p.wallH);
+                const groundY = toCanvasY(0);
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(obsX, groundY);
+                ctx.lineTo(obsX, obsTopY);
+                ctx.stroke();
+
+                // Crossbar dot
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(obsX, obsTopY, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillText(`${p.wallH}m`, obsX + 6, obsTopY + 4);
+                ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+                ctx.fillText(`x=${p.wallX}m`, obsX - 18, groundY + 15);
+            }
+
+            // 4. Draw Parabolic Path up to current progress
+            const maxT = p.totalTime * progress;
+            const steps = 60;
+            ctx.strokeStyle = '#6366f1';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+                const t = (maxT * i) / steps;
+                const x = p.ux * t;
+                const y = p.h + p.uy * t - 0.5 * G * t * t;
+                const cx = toCanvasX(x);
+                const cy = toCanvasY(Math.max(0, y));
+                if (i === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 5. Draw Initial Velocity Vector & Component Arrows
+            const vecScale = 46;
+            const rad = toRad(p.theta);
+            const tipX = launchX + Math.cos(rad) * vecScale;
+            const tipY = launchY - Math.sin(rad) * vecScale;
+
+            // Horizontal component arrow (Emerald)
+            drawArrow(ctx, launchX, launchY, tipX, launchY, '#10b981', 2);
+            // Vertical component arrow (Rose) if theta > 0
+            if (p.theta > 0) {
+                drawArrow(ctx, tipX, launchY, tipX, tipY, '#f43f5e', 2);
+                // Resultant u arrow (Indigo)
+                drawArrow(ctx, launchX, launchY, tipX, tipY, '#6366f1', 2.2);
+
+                // Angle arc & label
+                ctx.strokeStyle = isDark ? '#cbd5e1' : '#475569';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(launchX, launchY, 18, -rad, 0);
+                ctx.stroke();
+
+                ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillText(`${p.theta}°`, launchX + 22, launchY - 5);
+                ctx.fillStyle = '#6366f1';
+                ctx.fillText(`u=${p.u}`, launchX + 6, tipY - 6);
+            } else {
+                ctx.fillStyle = '#10b981';
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillText(`uₓ=${p.u} m/s`, launchX + 6, launchY - 8);
+            }
+
+            // 6. Draw Projectile Sphere at current time
+            const currX = p.ux * maxT;
+            const currY = Math.max(0, p.h + p.uy * maxT - 0.5 * G * maxT * maxT);
+            const ballCX = toCanvasX(currX);
+            const ballCY = toCanvasY(currY);
+
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(ballCX, ballCY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 7. If solved or animation complete, label Range & Max Height
+            if (progress >= 0.99 && p.type !== 'obstacle') {
+                const endX = toCanvasX(p.range);
+                ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+                ctx.font = '600 11px JetBrains Mono, monospace';
+                ctx.fillText(`Range = ${roundTo(p.range, 1)}m`, Math.min(endX - 35, w - 95), toCanvasY(0) + 16);
+            }
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY, color, width) {
+            const headLen = 7;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Event Listeners for Navigation & Controls
+        newNumbersBtnEl.addEventListener('click', () => loadLevel(state.currentLevel));
+        replayAnimBtnEl.addEventListener('click', () => startTrajectoryAnimation(1));
+
+        prevLevelBtnEl.addEventListener('click', () => {
+            if (state.currentLevel > 0) loadLevel(state.currentLevel - 1);
+        });
+
+        nextLevelBtnEl.addEventListener('click', () => {
+            const next = (state.currentLevel + 1) % LEVELS.length;
+            loadLevel(next);
+        });
+
+        // Formula Sheet Toggle
+        const toggleFormulaBtn = document.getElementById('toggleFormulaBtn');
+        const formulaDrawer = document.getElementById('formulaDrawer');
+        toggleFormulaBtn.addEventListener('click', () => {
+            formulaDrawer.classList.toggle('hidden');
+        });
+
+        // Dark Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            drawTrajectory(state.animProgress);
+        });
+
+        // Initialize on Window Load
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = () => {
+            loadLevel(0);
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
