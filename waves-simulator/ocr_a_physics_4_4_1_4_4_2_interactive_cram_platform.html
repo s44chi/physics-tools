@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR A Level Physics — 4.4.1 & 4.4.2 Waves Cram Lab</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            cyanGlow: '#06b6d4',
+            violetGlow: '#8b5cf6',
+            amberGlow: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+      border: 2px solid #ecfeff;
+    }
+    input[type="range"].violet-slider::-webkit-slider-thumb {
+      background: #8b5cf6;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.7);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+    }
+    /* Flashcard 3D Flip */
+    .perspective { perspective: 1200px; }
+    .flip-card-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    /* Glass Panels */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 0.75rem;
+    }
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    /* CRT Oscilloscope Grid Effect */
+    .crt-glow {
+      box-shadow: inset 0 0 35px rgba(16, 185, 129, 0.18), 0 0 20px rgba(16, 185, 129, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Sidebar / Mobile Top Navigation -->
+  <aside class="lg:w-72 w-full bg-slate-950/95 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex-shrink-0 sticky top-0 z-30">
+    <div class="p-4 lg:p-6">
+      <div class="flex items-center justify-between lg:block">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wide mb-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            OCR A H556 • Module 4
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight text-white">Waves & EM <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400">Cram Lab</span></h1>
+          <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Spec 4.4.1 & 4.4.2 Interactive Revision</p>
+        </div>
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileNavBtn" class="lg:hidden p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="navLinks" class="hidden lg:flex flex-col gap-1.5 mt-5">
+        <button data-tab="overview" class="nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Overview & Cheat Sheet
+        </button>
+        <button data-tab="waves" class="nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          4.4.1 Wave Labs
+        </button>
+        <button data-tab="em" class="nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          4.4.2 EM & Optics Labs
+        </button>
+        <button data-tab="flashcards" class="nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Active Recall Cards
+          <span id="navCardBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300">0/14</span>
+        </button>
+        <button data-tab="quiz" class="nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Exam Practice Quiz
+          <span id="navQuizBadge" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0/9</span>
+        </button>
+      </nav>
+
+      <!-- Overall Mastery Mini-Meter -->
+      <div class="hidden lg:block mt-8 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-400 font-medium">Test Readiness</span>
+          <span id="sidebarReadinessText" class="text-cyan-400 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebarReadinessBar" class="h-full bg-gradient-to-r from-cyan-500 via-violet-500 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2">Explore labs, master flashcards & ace the quiz to lock it in before tomorrow.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW & CHEAT SHEET ==================== -->
+    <section id="tab-overview" class="tab-section space-y-6">
+      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-56 h-56 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-20 -bottom-16 w-56 h-56 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Stop Memorising Blind. <span class="text-cyan-400">See How Waves Work.</span></h2>
+        <p class="text-slate-300 mt-2 max-w-2xl text-sm sm:text-base leading-relaxed">
+          Everything in OCR A Level Physics <strong class="text-white">4.4.1 (Wave Motion)</strong> and <strong class="text-white">4.4.2 (Electromagnetic Waves)</strong> comes down to a handful of visual ideas and equations. Use the interactive labs to build intuition, flip the active recall cards, then drill exam-style questions.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button onclick="switchTab('waves')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20">Open 4.4.1 Wave Labs →</button>
+          <button onclick="switchTab('em')" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition">Open 4.4.2 Optics Labs</button>
+          <button onclick="switchTab('quiz')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-semibold text-sm transition">Jump to Exam Quiz</button>
+        </div>
+      </div>
+
+      <!-- Progress Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">4.4.1 Wave Motion</span>
+            <span id="progWavesLabel" class="text-xs font-bold text-white">0%</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1">Labs explored (4 total)</p>
+          <div class="w-full h-2 bg-slate-800 rounded-full mt-3 overflow-hidden">
+            <div id="progWavesBar" class="h-full bg-cyan-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-violet-400 uppercase tracking-wider">4.4.2 EM & Optics</span>
+            <span id="progEmLabel" class="text-xs font-bold text-white">0%</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1">Labs explored (3 total)</p>
+          <div class="w-full h-2 bg-slate-800 rounded-full mt-3 overflow-hidden">
+            <div id="progEmBar" class="h-full bg-violet-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Flashcards</span>
+            <span id="progCardsLabel" class="text-xs font-bold text-white">0 / 14</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1">Marked "Got it"</p>
+          <div class="w-full h-2 bg-slate-800 rounded-full mt-3 overflow-hidden">
+            <div id="progCardsBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Exam Practice</span>
+            <span id="progQuizLabel" class="text-xs font-bold text-white">0 / 9</span>
+          </div>
+          <p class="text-sm text-slate-300 mt-1">Answered correctly</p>
+          <div class="w-full h-2 bg-slate-800 rounded-full mt-3 overflow-hidden">
+            <div id="progQuizBar" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panic-Proof Cheat Sheet -->
+      <div class="glass-panel rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-white">Panic-Proof Equation Cheat Sheet</h3>
+            <p class="text-xs text-slate-400">Click any equation card to reveal variable definitions, units, and the #1 exam trap.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 self-start sm:self-auto">Tap to inspect variables</span>
+        </div>
+        <div id="equationGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 4.4.1 WAVE LABS ==================== -->
+    <section id="tab-waves" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">4.4.1 Wave Motion — Interactive Labs</h2>
+          <p class="text-sm text-slate-400">Play with the sliders to watch energy transfer, phase difference, oscilloscope grids, and intensity in real time.</p>
+        </div>
+      </div>
+
+      <!-- Lab 1: Transverse vs Longitudinal Simulator -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Lab 1 • Progressive Waves</span>
+            <h3 class="text-lg font-bold text-white">Transverse vs. Longitudinal Wave Simulator</h3>
+          </div>
+          <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-700 self-start">
+            <button id="modeTransverse" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">Transverse</button>
+            <button id="modeLongitudinal" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Longitudinal</button>
+          </div>
+        </div>
+        <canvas id="waveCanvas" height="230" class="bg-slate-950 border border-slate-800"></canvas>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Amplitude (A)</span>
+              <span id="valAmp" class="text-cyan-400 font-bold">35 px</span>
+            </div>
+            <input type="range" id="sliderAmp" min="10" max="60" value="35" class="w-full" />
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Frequency (f)</span>
+              <span id="valFreq" class="text-cyan-400 font-bold">1.0 Hz</span>
+            </div>
+            <input type="range" id="sliderFreq" min="0.4" max="2.5" step="0.1" value="1.0" class="w-full" />
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300 font-medium">Wavelength (λ)</span>
+              <span id="valLambda" class="text-cyan-400 font-bold">2.0 m</span>
+            </div>
+            <input type="range" id="sliderLambda" min="1.0" max="4.0" step="0.2" value="2.0" class="w-full" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">● Amber Particle</span>
+          <span id="waveParticleExplain" class="text-slate-300 flex-1">Notice the amber particle ONLY oscillates <strong class="text-white">up and down (perpendicular)</strong> to energy transfer — matter does NOT travel forward!</span>
+          <div class="flex gap-3 font-mono text-xs text-cyan-300">
+            <span>T = <strong id="calcT">1.00 s</strong></span>
+            <span>v = fλ = <strong id="calcV">2.00 m/s</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2: Phase Difference Explorer -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold text-violet-400 uppercase tracking-wider">Lab 2 • Phase & Radian Fractions</span>
+          <h3 class="text-lg font-bold text-white">Phase Difference Explorer (φ = 2πx / λ)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Move Point B along the wave relative to Point A to see phase difference in both radians and degrees.</p>
+        </div>
+        <canvas id="phaseCanvas" height="190" class="bg-slate-950 border border-slate-800"></canvas>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-2">
+              <span class="text-slate-300 font-medium">Separation x / λ (Point B position)</span>
+              <span id="valPhaseSep" class="text-violet-400 font-bold">0.50 λ</span>
+            </div>
+            <input type="range" id="sliderPhase" min="0" max="1" step="0.05" value="0.5" class="w-full violet-slider" />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1.5 font-mono">
+              <span>0</span><span>¼λ (π/2)</span><span>½λ (π)</span><span>¾λ (3π/2)</span><span>λ (2π)</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+            <div>
+              <p class="text-[11px] text-slate-400 uppercase tracking-wider">Phase Difference (φ)</p>
+              <p class="text-xl font-extrabold text-white mt-0.5"><span id="phaseDeg" class="text-violet-400">180°</span> <span class="text-slate-500 text-base">/</span> <span id="phaseRad" class="text-cyan-400">π rad</span></p>
+            </div>
+            <span id="phaseBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">IN ANTIPHASE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3 & Lab 4 side-by-side on large screens -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Lab 3: Oscilloscope (PAG5) Lab -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Lab 3 • PAG5 Oscilloscope</span>
+              <h3 class="text-lg font-bold text-white">CRT Oscilloscope & Frequency</h3>
+            </div>
+            <button id="toggleOscChallenge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+              Find Frequency Challenge
+            </button>
+          </div>
+          <canvas id="oscCanvas" height="220" class="bg-[#03140e] border border-emerald-900/80 crt-glow"></canvas>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Time-base</span>
+                <span id="valTimebase" class="text-emerald-400 font-bold">2 ms/div</span>
+              </div>
+              <input type="range" id="sliderTimebase" min="1" max="5" step="1" value="2" class="w-full" />
+            </div>
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">True Freq</span>
+                <span id="valOscFreq" class="text-emerald-400 font-bold">250 Hz</span>
+              </div>
+              <input type="range" id="sliderOscFreq" min="100" max="500" step="25" value="250" class="w-full" />
+            </div>
+          </div>
+          <!-- Challenge Box (Hidden by default) -->
+          <div id="oscChallengeBox" class="hidden bg-emerald-950/40 border border-emerald-700/50 rounded-xl p-3.5 space-y-2">
+            <p class="text-xs text-emerald-200">Count how many horizontal grid squares (divisions) make <strong>1 full cycle</strong>, multiply by the time-base (<span id="chalTbText">2</span> ms/div) to get <strong>T</strong> in seconds, then calculate <strong>f = 1 / T</strong>:</p>
+            <div class="flex gap-2">
+              <input type="number" id="oscGuessInput" placeholder="Enter f in Hz..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              <button id="checkOscBtn" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition">Check</button>
+            </div>
+            <p id="oscFeedback" class="text-xs font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Lab 4: Intensity & Inverse-Square Law -->
+        <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Lab 4 • Intensity Rules</span>
+            <h3 class="text-lg font-bold text-white">I ∝ A² & Inverse-Square Law (I ∝ 1/r²)</h3>
+          </div>
+          <canvas id="intensityCanvas" height="220" class="bg-slate-950 border border-slate-800"></canvas>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Amplitude (A)</span>
+                <span id="valIntAmp" class="text-amber-400 font-bold">1.0×</span>
+              </div>
+              <input type="range" id="sliderIntAmp" min="0.5" max="2.5" step="0.5" value="1.0" class="w-full amber-slider" />
+            </div>
+            <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Distance (r)</span>
+                <span id="valIntDist" class="text-amber-400 font-bold">1.0 m</span>
+              </div>
+              <input type="range" id="sliderIntDist" min="1" max="4" step="0.5" value="1" class="w-full amber-slider" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-xs">
+            <span class="text-slate-300">Relative Intensity <strong class="text-amber-400">I = I₀ · A² / r²</strong></span>
+            <span id="calcRelIntensity" class="text-base font-extrabold text-amber-300 font-mono">1.00 × I₀</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 4.4.2 EM & OPTICS LABS ==================== -->
+    <section id="tab-em" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white">4.4.2 Electromagnetic Waves & Optics</h2>
+        <p class="text-sm text-slate-400">Explore the EM spectrum, polarising filters, microwaves grilles, and Total Internal Reflection.</p>
+      </div>
+
+      <!-- Lab 5: EM Spectrum Explorer -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <span class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Lab 5 • All travel at c = 3.00 × 10⁸ m/s in vacuum</span>
+          <h3 class="text-lg font-bold text-white">Interactive EM Spectrum Explorer</h3>
+        </div>
+        <div id="emSpectrumBar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <!-- Populated by JS -->
+        </div>
+        <div id="emInfoCard" class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Selected Band</p>
+            <h4 id="emTitle" class="text-xl font-extrabold text-cyan-400 mt-0.5">Visible Light</h4>
+            <p id="emTrend" class="text-xs text-slate-300 mt-1">Red (700 nm) → Violet (400 nm)</p>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Typical λ & f</p>
+            <p id="emLambda" class="text-sm font-mono font-semibold text-white mt-0.5">400 nm – 700 nm</p>
+            <p id="emFreq" class="text-xs font-mono text-violet-300 mt-1">4.3×10¹⁴ – 7.5×10¹⁴ Hz</p>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400">Key Uses & Exam Note</p>
+            <p id="emUses" class="text-xs text-slate-300 mt-0.5 leading-relaxed">Human vision, fibre optics, photography. All EM waves are transverse oscillating E and B fields.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 6: Polarisation & Malus's Law Simulator -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold text-violet-400 uppercase tracking-wider">Lab 6 • Transverse Wave Proof</span>
+            <h3 class="text-lg font-bold text-white">Polarisation & Rotating Analyser (Malus's Law)</h3>
+          </div>
+          <button id="toggleMicrowaveBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-cyan-300 hover:bg-slate-700 transition self-start">
+            Show Microwave Grille Tip
+          </button>
+        </div>
+        <canvas id="polarCanvas" height="210" class="bg-slate-950 border border-slate-800"></canvas>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-2">
+              <span class="text-slate-300 font-medium">Analyser Angle (θ)</span>
+              <span id="valPolarAngle" class="text-violet-400 font-bold">0°</span>
+            </div>
+            <input type="range" id="sliderPolarAngle" min="0" max="360" step="1" value="0" class="w-full violet-slider" />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1.5 font-mono">
+              <span>0° (Max)</span><span>90° (Zero)</span><span>180° (Max)</span><span>270° (Zero)</span><span>360°</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Transmitted Intensity <strong class="text-cyan-300">I = I₀ cos²(θ)</strong></span>
+              <span id="valPolarPct" class="font-bold text-amber-300 font-mono">100%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+              <div id="polarIntensityBar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-150" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+        <div id="microwaveTipBox" class="hidden bg-cyan-950/40 border border-cyan-700/50 rounded-xl p-3.5 text-xs text-cyan-100 leading-relaxed">
+          <strong class="text-cyan-300">Microwave Metal Grille Exam Trap:</strong> Unlike a plastic Polaroid filter, a metal grille of parallel rods transmits the <strong>MAXIMUM</strong> signal when the rods are <strong>PERPENDICULAR</strong> to the microwave's electric field. When parallel, free electrons in the metal oscillate along the rods and absorb/reflect the wave!
+        </div>
+      </div>
+
+      <!-- Lab 7: Refraction & Total Internal Reflection (TIR) Ray Tracer -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Lab 7 • Snell's Law & Critical Angle</span>
+            <h3 class="text-lg font-bold text-white">Refraction & Total Internal Reflection Ray Tracer</h3>
+          </div>
+          <span id="tirStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 self-start">Refracting</span>
+        </div>
+        <canvas id="refractCanvas" height="290" class="bg-slate-950 border border-slate-800"></canvas>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">Medium 1 (n₁ — top)</span>
+              <span id="valN1" class="text-cyan-400 font-bold">1.50 (Glass)</span>
+            </div>
+            <input type="range" id="sliderN1" min="1.00" max="2.40" step="0.05" value="1.50" class="w-full" />
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">Medium 2 (n₂ — bottom)</span>
+              <span id="valN2" class="text-violet-400 font-bold">1.00 (Air)</span>
+            </div>
+            <input type="range" id="sliderN2" min="1.00" max="2.40" step="0.05" value="1.00" class="w-full violet-slider" />
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">Angle of Incidence (θ₁)</span>
+              <span id="valTheta1" class="text-amber-400 font-bold">30°</span>
+            </div>
+            <input type="range" id="sliderTheta1" min="0" max="85" step="1" value="30" class="w-full amber-slider" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 font-mono flex justify-between items-center">
+            <span class="text-slate-400">Refracted θ₂: <strong id="calcTheta2" class="text-white">48.6°</strong></span>
+            <span class="text-slate-400">Critical C: <strong id="calcCritC" class="text-amber-400">41.8°</strong></span>
+          </div>
+          <div id="boundaryNoteBox" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-slate-300">
+            Entering <strong class="text-white">lower n</strong>: bends <strong class="text-cyan-300">away from normal</strong>. <strong class="text-emerald-300">Frequency (f) stays constant</strong>; speed v and λ increase.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ACTIVE RECALL FLASHCARDS ==================== -->
+    <section id="tab-flashcards" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Active Recall Flashcards</h2>
+          <p class="text-sm text-slate-400">14 high-yield OCR A definitions & exam traps. Click the card to flip.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="filterAllCards" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">All (14)</button>
+          <button id="filterShakyCards" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">Still Shaky (0)</button>
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+          <span id="cardCounter">Card 1 of 14</span>
+          <span id="cardCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold">4.4.1 Definition</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div id="flashcardContainer" class="perspective h-72 cursor-pointer select-none">
+          <div id="flashcardInner" class="flip-card-inner relative w-full h-full">
+            <!-- Front -->
+            <div class="flip-face absolute inset-0 glass-panel rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center border-2 border-slate-700/80 hover:border-cyan-500/50 transition">
+              <p class="text-xs uppercase tracking-widest text-slate-500 mb-3">Question / Term — Tap to Flip</p>
+              <h3 id="cardFrontText" class="text-xl sm:text-2xl font-bold text-white leading-snug">Loading...</h3>
+            </div>
+            <!-- Back -->
+            <div class="flip-face flip-back absolute inset-0 bg-slate-900 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center border-2 border-violet-500/60 shadow-lg shadow-violet-500/10">
+              <p class="text-xs uppercase tracking-widest text-violet-400 mb-3">Mark-Scheme Answer</p>
+              <p id="cardBackText" class="text-base sm:text-lg text-slate-100 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button id="prevCardBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">← Previous</button>
+          <div class="flex gap-2">
+            <button id="markShakyBtn" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-sm font-bold transition">Still Shaky</button>
+            <button id="markGotItBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition">Got it ✓</button>
+          </div>
+          <button id="nextCardBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: EXAM-STYLE QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">Exam-Style Question Practice</h2>
+          <p class="text-sm text-slate-400">9 realistic OCR A Level Physics questions with instant worked solutions and exam trap alerts.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quizScorePill" class="px-3.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">Score: 0 / 9</span>
+          <button id="retryMissedBtn" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">Retry Missed</button>
+        </div>
+      </div>
+
+      <div id="quizContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    const state = {
+      activeTab: 'overview',
+      waveLabsVisited: new Set(),
+      emLabsVisited: new Set(),
+      // Flashcards
+      cardIndex: 0,
+      cardFilter: 'all', // 'all' | 'shaky'
+      gotItSet: new Set(),
+      shakySet: new Set(),
+      // Quiz
+      quizAnswers: {}, // qId -> selectedIndex
+      quizFilterMissed: false,
+      // Wave Lab 1
+      waveMode: 'transverse',
+      waveAmp: 35,
+      waveFreq: 1.0,
+      waveLambda: 2.0,
+      waveTime: 0,
+      // Phase Lab 2
+      phaseSep: 0.5,
+      // Oscilloscope Lab 3
+      oscTb: 2,
+      oscFreq: 250,
+      // Intensity Lab 4
+      intAmp: 1.0,
+      intDist: 1.0,
+      // Polarisation Lab 6
+      polarAngle: 0,
+      // Refraction Lab 7
+      n1: 1.50,
+      n2: 1.00,
+      theta1: 30
+    };
+
+    // ==================== DATA: CHEAT SHEET EQUATIONS ====================
+    const equations = [
+      { eq: 'v = f λ', name: 'Wave Speed', detail: 'v = wave speed (m s⁻¹), f = frequency (Hz), λ = wavelength (m). Trap: frequency stays constant across a boundary!' },
+      { eq: 'T = 1 / f', name: 'Period & Frequency', detail: 'T = time period (s), f = frequency (Hz). Oscilloscope trap: always convert ms/div to seconds before inverting.' },
+      { eq: 'φ = 2πx / λ', name: 'Phase Difference', detail: 'φ = phase difference (rad), x = separation between points (m), λ = wavelength (m). Multiply x/λ by 360° for degrees.' },
+      { eq: 'I = P / A', name: 'Wave Intensity', detail: 'I = intensity (W m⁻²), P = power (W), A = cross-sectional area (m²). For a sphere, A = 4πr².' },
+      { eq: 'I ∝ A²  &  I ∝ 1/r²', name: 'Amplitude & Distance', detail: 'Doubling amplitude quadruples intensity (×4). Doubling distance from a point source quarters intensity (÷4).' },
+      { eq: 'c = f λ', name: 'EM Wave Speed', detail: 'c = 3.00 × 10⁸ m s⁻¹ in a vacuum. All EM waves travel at this exact speed in a vacuum.' },
+      { eq: 'n = c / v', name: 'Refractive Index', detail: 'n = refractive index (no units, always ≥ 1), c = speed in vacuum, v = speed in medium.' },
+      { eq: 'n₁ sinθ₁ = n₂ sinθ₂', name: "Snell's Law", detail: 'Angles θ₁ and θ₂ MUST be measured from the NORMAL (perpendicular to the boundary), never the surface!' },
+      { eq: 'sin C = n₂ / n₁', name: 'Critical Angle', detail: 'Only valid when n₁ > n₂ (going to optically less dense medium). Into air (n₂ = 1), sin C = 1/n.' }
+    ];
+
+    // ==================== DATA: EM SPECTRUM ====================
+    const emBands = [
+      { id: 'radio', name: 'Radio', color: 'bg-rose-500/20 border-rose-500/50 text-rose-300', lambda: '> 0.1 m', freq: '< 3×10⁹ Hz', trend: 'Longest λ • Lowest f & Energy', uses: 'TV & radio broadcasting, astronomy. Can diffract around hills.' },
+      { id: 'micro', name: 'Microwaves', color: 'bg-orange-500/20 border-orange-500/50 text-orange-300', lambda: '1 mm – 0.1 m', freq: '3×10⁹ – 3×10¹¹ Hz', trend: 'Polarised by metal grilles', uses: 'Wi-Fi, satellite comms, cooking. Metal grille transmits when E-field is perpendicular to rods.' },
+      { id: 'ir', name: 'Infrared', color: 'bg-amber-500/20 border-amber-500/50 text-amber-300', lambda: '700 nm – 1 mm', freq: '3×10¹¹ – 4.3×10¹⁴ Hz', trend: 'Thermal radiation', uses: 'Thermal imaging, TV remotes, fibre optic communications.' },
+      { id: 'vis', name: 'Visible', color: 'bg-gradient-to-r from-red-500/30 via-emerald-500/30 to-violet-500/30 border-cyan-400 text-white', lambda: '400 nm – 700 nm', freq: '4.3×10¹⁴ – 7.5×10¹⁴ Hz', trend: 'Red (700 nm) → Violet (400 nm)', uses: 'Human vision, photography, optical fibres. Only band detectable by the human eye.' },
+      { id: 'uv', name: 'Ultraviolet', color: 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300', lambda: '10 nm – 400 nm', freq: '7.5×10¹⁴ – 3×10¹⁶ Hz', trend: 'Ionising at shorter λ', uses: 'Sterilisation, bank note security, causes tanning/sunburn.' },
+      { id: 'xray', name: 'X-rays', color: 'bg-blue-500/20 border-blue-500/50 text-blue-300', lambda: '0.01 nm – 10 nm', freq: '3×10¹⁶ – 3×10¹⁹ Hz', trend: 'High photon energy', uses: 'Medical imaging of bones, airport security scanners. Absorbed by dense bone/metal.' },
+      { id: 'gamma', name: 'Gamma', color: 'bg-violet-500/20 border-violet-500/50 text-violet-300', lambda: '< 0.01 nm', freq: '> 3×10¹⁹ Hz', trend: 'Shortest λ • Highest f & Energy', uses: 'Radiotherapy, sterilising medical equipment. Emitted from atomic nuclei.' }
+    ];
+
+    // ==================== DATA: FLASHCARDS ====================
+    const flashcards = [
+      { cat: '4.4.1 Definition', q: 'What is a progressive wave?', a: 'A wave that transfers energy from one place to another without transferring matter.' },
+      { cat: '4.4.1 Definition', q: 'Distinguish between transverse and longitudinal waves.', a: 'Transverse: oscillations are PERPENDICULAR to the direction of energy transfer. Longitudinal: oscillations are PARALLEL to energy transfer (compressions & rarefactions).' },
+      { cat: '4.4.1 Definition', q: 'Define wavelength (λ).', a: 'The shortest distance between two adjacent points oscillating in phase (e.g. crest to crest, or compression to compression).' },
+      { cat: '4.4.1 Graph Trap', q: 'How do displacement–distance and displacement–time graphs differ?', a: 'Displacement–distance gives wavelength (λ) on the x-axis. Displacement–time gives time period (T) on the x-axis. Both show amplitude (A) on the y-axis.' },
+      { cat: '4.4.1 Equation', q: 'What is the phase difference of points in antiphase?', a: 'π radians or 180° (half a wavelength apart, x = λ/2).' },
+      { cat: '4.4.1 PAG5', q: 'How do you reduce percentage uncertainty when using an oscilloscope to find frequency?', a: 'Measure the horizontal distance across several complete cycles (e.g. 4 cycles), divide by the number of cycles to get T, then calculate f = 1/T.' },
+      { cat: '4.4.1 Intensity', q: 'How is wave intensity related to amplitude and distance from a point source?', a: 'I ∝ A² (intensity is proportional to amplitude squared) and I ∝ 1/r² (inverse-square law for an isotropic point source).' },
+      { cat: '4.4.2 EM Waves', q: 'What do all electromagnetic waves have in common in a vacuum?', a: 'They are all transverse waves (oscillating E and B fields perpendicular to propagation) and travel at the exact same speed, c = 3.00 × 10⁸ m s⁻¹.' },
+      { cat: '4.4.2 Polarisation', q: 'Define a plane-polarised wave.', a: 'A transverse wave whose oscillations (for EM waves, the electric field) are restricted to one plane only perpendicular to the direction of propagation.' },
+      { cat: '4.4.2 Polarisation', q: 'Why can sound waves NOT be polarised?', a: 'Sound waves are longitudinal (oscillations parallel to energy transfer). Only transverse waves can be polarised.' },
+      { cat: '4.4.2 Exam Trap', q: 'A microwave hits a parallel metal grille. When is the transmitted signal maximum?', a: 'When the electric field is PERPENDICULAR to the metal rods. When parallel, electrons oscillate in the rods and absorb/reflect the energy.' },
+      { cat: '4.4.2 Refraction', q: 'What happens to f, v, and λ when light enters a denser medium (higher n)?', a: 'Frequency (f) stays CONSTANT. Wave speed (v) decreases, wavelength (λ) decreases, and the ray bends TOWARDS the normal.' },
+      { cat: '4.4.2 Optics', q: 'Define critical angle (C).', a: 'The angle of incidence in the optically denser medium for which the angle of refraction is 90°.' },
+      { cat: '4.4.2 Optics', q: 'State the TWO conditions required for Total Internal Reflection (TIR).', a: '1) Light must travel from a higher refractive index (n₁) to a lower refractive index (n₂). 2) Angle of incidence must be greater than the critical angle (θ₁ > C).' }
+    ];
+
+    // ==================== DATA: EXAM QUIZ ====================
+    const quizQuestions = [
+      {
+        id: 1, tag: '4.4.1 • Wave Equation',
+        q: 'A wave has a frequency of 500 Hz and travels at 340 m s⁻¹. What is the shortest distance between two points with a phase difference of 90°?',
+        options: ['0.17 m', '0.34 m', '0.68 m', '1.36 m'],
+        ans: 0,
+        solution: 'First find λ = v / f = 340 / 500 = 0.68 m. Since 90° = ¼ of a full cycle (360°), distance x = λ / 4 = 0.68 / 4 = 0.17 m.',
+        trap: 'Remember: 90° is π/2 rad, which is a QUARTER wavelength, not half.'
+      },
+      {
+        id: 2, tag: '4.4.1 • Intensity',
+        q: 'The amplitude of a progressive wave is tripled (×3). How does its intensity change?',
+        options: ['Increases by a factor of 3', 'Increases by a factor of 6', 'Increases by a factor of 9', 'Stays the same'],
+        ans: 2,
+        solution: 'Intensity I ∝ A². If amplitude increases by a factor of 3, intensity increases by 3² = 9.',
+        trap: 'Forgetting to square the factor is the #1 mistake on intensity ratio questions!'
+      },
+      {
+        id: 3, tag: '4.4.1 • Inverse-Square Law',
+        q: 'A student moves from 2.0 m to 6.0 m away from a point source of sound. By what factor does the intensity change?',
+        options: ['÷ 3', '÷ 6', '÷ 9', '÷ 12'],
+        ans: 2,
+        solution: 'Distance increases by a factor of 6.0 / 2.0 = 3. By the inverse-square law I ∝ 1/r², intensity decreases by a factor of 3² = 9.',
+        trap: 'Always take the ratio of the new distance to the old distance first, then square it.'
+      },
+      {
+        id: 4, tag: '4.4.1 • Oscilloscope',
+        q: 'On an oscilloscope, 2 complete wave cycles span 8.0 horizontal divisions. The time-base is set to 5.0 ms div⁻¹. What is the frequency?',
+        options: ['25 Hz', '50 Hz', '100 Hz', '200 Hz'],
+        ans: 1,
+        solution: '1 cycle = 8.0 / 2 = 4.0 divisions. Period T = 4.0 × 5.0 ms = 20 ms = 0.020 s. Frequency f = 1 / 0.020 = 50 Hz.',
+        trap: 'Don’t forget to divide by 2 cycles AND convert milliseconds (ms) into seconds (s)!'
+      },
+      {
+        id: 5, tag: '4.4.2 • EM Spectrum',
+        q: 'Which list correctly orders EM waves from LONGEST wavelength to SHORTEST wavelength?',
+        options: ['Gamma, X-rays, UV, Visible', 'Radio, Infrared, Visible, UV', 'Microwaves, Radio, IR, Visible', 'UV, Visible, IR, Microwaves'],
+        ans: 1,
+        solution: 'Correct order (long λ → short λ): Radio → Microwaves → Infrared → Visible → UV → X-rays → Gamma.',
+        trap: 'Longest wavelength means lowest frequency and lowest photon energy.'
+      },
+      {
+        id: 6, tag: '4.4.2 • Polarisation',
+        q: 'Which statement about polarisation is true?',
+        options: ['Sound waves can be plane-polarised', 'Polarisation proves light is longitudinal', 'Two crossed polarising filters (at 90°) transmit zero intensity', 'Rotating an analyser by 90° keeps intensity constant'],
+        ans: 2,
+        solution: 'When a second polarising filter (analyser) is rotated to 90° relative to the first, cos(90°) = 0 so I = I₀ cos²(90°) = 0.',
+        trap: 'Only transverse waves can be polarised; sound is longitudinal.'
+      },
+      {
+        id: 7, tag: '4.4.2 • Refraction',
+        q: 'Light travels from air (n = 1.00) into glass (n = 1.50). What happens to its frequency and wavelength?',
+        options: ['f increases, λ decreases', 'f stays constant, λ decreases', 'f decreases, λ stays constant', 'Both f and λ decrease'],
+        ans: 1,
+        solution: 'Frequency is determined by the source and NEVER changes at a boundary. Speed v decreases (v = c/n), so λ decreases in the same proportion.',
+        trap: 'Never say frequency changes during refraction!'
+      },
+      {
+        id: 8, tag: "4.4.2 • Snell's Law",
+        q: 'A ray of light in air hits a glass block (n = 1.52) at an angle of 35° to the SURFACE of the block. What is the angle of incidence θ₁ to use in Snell’s law?',
+        options: ['35°', '55°', '90°', '145°'],
+        ans: 1,
+        solution: 'Angles in Snell’s law are always measured from the NORMAL (perpendicular to the surface). θ₁ = 90° − 35° = 55°.',
+        trap: 'Classic OCR exam trick: giving the angle to the surface instead of the normal!'
+      },
+      {
+        id: 9, tag: '4.4.2 • Critical Angle',
+        q: 'What is the critical angle for light travelling from water (n = 1.33) into air (n = 1.00)?',
+        options: ['41.8°', '48.8°', '52.1°', '61.3°'],
+        ans: 1,
+        solution: 'sin C = n₂ / n₁ = 1.00 / 1.33 = 0.7519. Therefore C = arcsin(0.7519) = 48.8°.',
+        trap: 'Ensure your calculator is in DEGREES mode, not radians.'
+      }
+    ];
+
+    // ==================== NAVIGATION ====================
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const tabSections = document.querySelectorAll('.tab-section');
+    const mobileNavBtn = document.getElementById('mobileNavBtn');
+    const navLinks = document.getElementById('navLinks');
+
+    mobileNavBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('hidden');
+      navLinks.classList.toggle('flex');
+    });
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      tabSections.forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      navTabs.forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        } else {
+          btn.className = 'nav-tab flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent';
+        }
+      });
+
+      // Collapse mobile nav after selection
+      if (window.innerWidth < 1024) {
+        navLinks.classList.add('hidden');
+        navLinks.classList.remove('flex');
+      }
+
+      // Trigger resize & redraw for canvases in newly visible tab
+      setTimeout(() => {
+        resizeAllCanvases();
+        if (tabId === 'waves') {
+          drawPhaseCanvas(); drawOscCanvas(); drawIntensityCanvas();
+        } else if (tabId === 'em') {
+          drawPolarCanvas(); drawRefractCanvas();
+        }
+      }, 30);
+    }
+
+    navTabs.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    // ==================== PROGRESS UPDATER ====================
+    function updateProgress() {
+      const wavePct = Math.round((state.waveLabsVisited.size / 4) * 100);
+      const emPct = Math.round((state.emLabsVisited.size / 3) * 100);
+      const cardsDone = state.gotItSet.size;
+      const cardsPct = Math.round((cardsDone / flashcards.length) * 100);
+      let quizCorrect = 0;
+      quizQuestions.forEach(q => { if (state.quizAnswers[q.id] === q.ans) quizCorrect++; });
+      const quizPct = Math.round((quizCorrect / quizQuestions.length) * 100);
+
+      document.getElementById('progWavesLabel').textContent = wavePct + '%';
+      document.getElementById('progWavesBar').style.width = wavePct + '%';
+      document.getElementById('progEmLabel').textContent = emPct + '%';
+      document.getElementById('progEmBar').style.width = emPct + '%';
+      document.getElementById('progCardsLabel').textContent = `${cardsDone} / ${flashcards.length}`;
+      document.getElementById('progCardsBar').style.width = cardsPct + '%';
+      document.getElementById('progQuizLabel').textContent = `${quizCorrect} / ${quizQuestions.length}`;
+      document.getElementById('progQuizBar').style.width = quizPct + '%';
+
+      document.getElementById('navCardBadge').textContent = `${cardsDone}/${flashcards.length}`;
+      document.getElementById('navQuizBadge').textContent = `${quizCorrect}/${quizQuestions.length}`;
+
+      const overall = Math.round((wavePct + emPct + cardsPct + quizPct) / 4);
+      document.getElementById('sidebarReadinessText').textContent = overall + '%';
+      document.getElementById('sidebarReadinessBar').style.width = overall + '%';
+    }
+
+    // ==================== RENDER CHEAT SHEET ====================
+    const eqGrid = document.getElementById('equationGrid');
+    equations.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 cursor-pointer transition';
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-cyan-400">${item.name}</span>
+          <span class="text-[10px] text-slate-500">click</span>
+        </div>
+        <div class="text-lg font-extrabold font-mono text-white mt-1.5">${item.eq}</div>
+        <p class="eq-detail hidden text-xs text-slate-300 mt-2 pt-2 border-t border-slate-700/80 leading-relaxed">${item.detail}</p>
+      `;
+      card.addEventListener('click', () => {
+        card.querySelector('.eq-detail').classList.toggle('hidden');
+      });
+      eqGrid.appendChild(card);
+    });
+
+    // ==================== CANVAS RESIZE HELPER ====================
+    function resizeCanvas(canvas, cssHeight) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(rect.width - 4, 280);
+      canvas.width = w * dpr;
+      canvas.height = cssHeight * dpr;
+      canvas.style.height = cssHeight + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h: cssHeight };
+    }
+
+    function resizeAllCanvases() {
+      if (state.activeTab === 'waves') {
+        resizeCanvas(document.getElementById('waveCanvas'), 230);
+        resizeCanvas(document.getElementById('phaseCanvas'), 190);
+        resizeCanvas(document.getElementById('oscCanvas'), 220);
+        resizeCanvas(document.getElementById('intensityCanvas'), 220);
+      } else if (state.activeTab === 'em') {
+        resizeCanvas(document.getElementById('polarCanvas'), 210);
+        resizeCanvas(document.getElementById('refractCanvas'), 290);
+      }
+    }
+    window.addEventListener('resize', () => {
+      resizeAllCanvases();
+      if (state.activeTab === 'waves') { drawPhaseCanvas(); drawOscCanvas(); drawIntensityCanvas(); }
+      if (state.activeTab === 'em') { drawPolarCanvas(); drawRefractCanvas(); }
+    });
+
+    // ==================== LAB 1: TRANSVERSE VS LONGITUDINAL ====================
+    const waveCanvas = document.getElementById('waveCanvas');
+    document.getElementById('modeTransverse').addEventListener('click', () => {
+      state.waveMode = 'transverse';
+      document.getElementById('modeTransverse').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition';
+      document.getElementById('modeLongitudinal').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('waveParticleExplain').innerHTML = 'Notice the amber particle ONLY oscillates <strong class="text-white">up and down (perpendicular)</strong> to energy transfer — matter does NOT travel forward!';
+      state.waveLabsVisited.add(1); updateProgress();
+    });
+    document.getElementById('modeLongitudinal').addEventListener('click', () => {
+      state.waveMode = 'longitudinal';
+      document.getElementById('modeLongitudinal').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition';
+      document.getElementById('modeTransverse').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      document.getElementById('waveParticleExplain').innerHTML = 'Notice the amber particle oscillates <strong class="text-white">left and right (parallel)</strong> to energy transfer, creating compressions & rarefactions!';
+      state.waveLabsVisited.add(1); updateProgress();
+    });
+
+    function updateWaveReadouts() {
+      document.getElementById('valAmp').textContent = state.waveAmp + ' px';
+      document.getElementById('valFreq').textContent = state.waveFreq.toFixed(1) + ' Hz';
+      document.getElementById('valLambda').textContent = state.waveLambda.toFixed(1) + ' m';
+      document.getElementById('calcT').textContent = (1 / state.waveFreq).toFixed(2) + ' s';
+      document.getElementById('calcV').textContent = (state.waveFreq * state.waveLambda).toFixed(2) + ' m/s';
+    }
+    document.getElementById('sliderAmp').addEventListener('input', e => { state.waveAmp = +e.target.value; state.waveLabsVisited.add(1); updateWaveReadouts(); updateProgress(); });
+    document.getElementById('sliderFreq').addEventListener('input', e => { state.waveFreq = +e.target.value; state.waveLabsVisited.add(1); updateWaveReadouts(); updateProgress(); });
+    document.getElementById('sliderLambda').addEventListener('input', e => { state.waveLambda = +e.target.value; state.waveLabsVisited.add(1); updateWaveReadouts(); updateProgress(); });
+
+    function drawWaveLoop() {
+      state.waveTime += 0.025 * state.waveFreq;
+      if (state.activeTab === 'waves') {
+        const dpr = window.devicePixelRatio || 1;
+        const w = waveCanvas.width / dpr;
+        const h = waveCanvas.height / dpr;
+        const ctx = waveCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        // Equilibrium line
+        const midY = h / 2;
+        ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Energy direction arrow
+        ctx.fillStyle = 'rgba(6,182,212,0.85)';
+        ctx.font = '600 11px Inter';
+        ctx.fillText('Direction of Energy Transfer →', 16, 22);
+
+        const k = (2 * Math.PI) / (state.waveLambda * 95);
+        const omega = 2 * Math.PI;
+
+        if (state.waveMode === 'transverse') {
+          // Wave line
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 3) {
+            const y = midY - state.waveAmp * Math.sin(k * x - omega * state.waveTime);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Highlighted particles
+          const count = 26;
+          for (let i = 0; i < count; i++) {
+            const x = (i / (count - 1)) * (w - 40) + 20;
+            const y = midY - state.waveAmp * Math.sin(k * x - omega * state.waveTime);
+            const isAmber = i === 10;
+            ctx.beginPath();
+            ctx.arc(x, y, isAmber ? 8 : 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = isAmber ? '#f59e0b' : 'rgba(148,163,184,0.7)';
+            ctx.fill();
+            if (isAmber) {
+              ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke();
+            }
+          }
+        } else {
+          // Longitudinal particles
+          const cols = 34;
+          const rows = 5;
+          for (let r = 0; r < rows; r++) {
+            const baseY = midY - 48 + r * 24;
+            for (let c = 0; c < cols; c++) {
+              const baseX = (c / (cols - 1)) * (w - 40) + 20;
+              const disp = (state.waveAmp * 0.45) * Math.sin(k * baseX - omega * state.waveTime);
+              const isAmber = (r === 2 && c === 13);
+              ctx.beginPath();
+              ctx.arc(baseX + disp, baseY, isAmber ? 7.5 : 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = isAmber ? '#f59e0b' : 'rgba(6,182,212,0.85)';
+              ctx.fill();
+              if (isAmber) { ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.stroke(); }
+            }
+          }
+          ctx.fillStyle = 'rgba(245,158,11,0.9)';
+          ctx.fillText('Compression = bunched together | Rarefaction = spread out', 16, h - 14);
+        }
+      }
+      requestAnimationFrame(drawWaveLoop);
+    }
+
+    // ==================== LAB 2: PHASE DIFFERENCE EXPLORER ====================
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    document.getElementById('sliderPhase').addEventListener('input', e => {
+      state.phaseSep = +e.target.value;
+      state.waveLabsVisited.add(2);
+      drawPhaseCanvas();
+      updateProgress();
+    });
+
+    function drawPhaseCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = phaseCanvas.width / dpr;
+      const h = phaseCanvas.height / dpr;
+      const ctx = phaseCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const midY = h / 2;
+      const startX = 40;
+      const waveLenPx = Math.min(w - 80, 420);
+      const amp = 52;
+
+      // Axes
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+      ctx.beginPath(); ctx.moveTo(20, midY); ctx.lineTo(w - 20, midY); ctx.stroke();
+
+      // Sine wave (1.25 cycles)
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = startX; x <= w - 30; x += 2) {
+        const y = midY - amp * Math.sin(((x - startX) / waveLenPx) * 2 * Math.PI);
+        if (x === startX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Point A & Point B
+      const ax = startX;
+      const ay = midY;
+      const bx = startX + state.phaseSep * waveLenPx;
+      const by = midY - amp * Math.sin(state.phaseSep * 2 * Math.PI);
+
+      // Bracket
+      ctx.strokeStyle = 'rgba(6,182,212,0.7)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(ax, midY + amp + 14); ctx.lineTo(bx, midY + amp + 14); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Points
+      ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2); ctx.fillStyle = '#06b6d4'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Inter'; ctx.fillText('A', ax - 4, ay - 15);
+
+      ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText('B', bx - 4, by - 15);
+
+      // Update text
+      const deg = Math.round(state.phaseSep * 360);
+      const radText = state.phaseSep === 0 ? '0 rad' :
+                      state.phaseSep === 0.25 ? 'π/2 rad' :
+                      state.phaseSep === 0.5 ? 'π rad' :
+                      state.phaseSep === 0.75 ? '3π/2 rad' :
+                      state.phaseSep === 1 ? '2π rad' : (state.phaseSep * 2).toFixed(2) + 'π rad';
+      document.getElementById('valPhaseSep').textContent = state.phaseSep.toFixed(2) + ' λ';
+      document.getElementById('phaseDeg').textContent = deg + '°';
+      document.getElementById('phaseRad').textContent = radText;
+
+      const badge = document.getElementById('phaseBadge');
+      if (deg === 0 || deg === 360) {
+        badge.textContent = 'IN PHASE';
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (deg === 180) {
+        badge.textContent = 'IN ANTIPHASE';
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      } else {
+        badge.textContent = 'OUT OF PHASE';
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30';
+      }
+    }
+
+    // ==================== LAB 3: OSCILLOSCOPE (PAG5) ====================
+    const oscCanvas = document.getElementById('oscCanvas');
+    document.getElementById('sliderTimebase').addEventListener('input', e => {
+      state.oscTb = +e.target.value;
+      document.getElementById('valTimebase').textContent = state.oscTb + ' ms/div';
+      document.getElementById('chalTbText').textContent = state.oscTb;
+      state.waveLabsVisited.add(3);
+      drawOscCanvas(); updateProgress();
+    });
+    document.getElementById('sliderOscFreq').addEventListener('input', e => {
+      state.oscFreq = +e.target.value;
+      document.getElementById('valOscFreq').textContent = state.oscFreq + ' Hz';
+      state.waveLabsVisited.add(3);
+      drawOscCanvas(); updateProgress();
+    });
+    document.getElementById('toggleOscChallenge').addEventListener('click', () => {
+      document.getElementById('oscChallengeBox').classList.toggle('hidden');
+      document.getElementById('oscFeedback').textContent = '';
+    });
+    document.getElementById('checkOscBtn').addEventListener('click', () => {
+      const guess = +document.getElementById('oscGuessInput').value;
+      const fb = document.getElementById('oscFeedback');
+      if (Math.abs(guess - state.oscFreq) <= 10) {
+        fb.textContent = `✓ Spot on! True frequency is ${state.oscFreq} Hz.`;
+        fb.className = 'text-xs font-bold text-emerald-400';
+      } else {
+        const T_ms = 1000 / state.oscFreq;
+        const divs = T_ms / state.oscTb;
+        fb.textContent = `Not quite. 1 cycle = ${divs.toFixed(2)} divs × ${state.oscTb} ms/div = ${T_ms.toFixed(2)} ms. f = 1/T = ${state.oscFreq} Hz.`;
+        fb.className = 'text-xs font-medium text-amber-300';
+      }
+    });
+
+    function drawOscCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = oscCanvas.width / dpr;
+      const h = oscCanvas.height / dpr;
+      const ctx = oscCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      // 8x6 CRT grid
+      const cols = 8, rows = 6;
+      const dx = w / cols, dy = h / rows;
+      ctx.strokeStyle = 'rgba(16,185,129,0.22)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < cols; i++) {
+        ctx.beginPath(); ctx.moveTo(i * dx, 0); ctx.lineTo(i * dx, h); ctx.stroke();
+      }
+      for (let j = 1; j < rows; j++) {
+        ctx.beginPath(); ctx.moveTo(0, j * dy); ctx.lineTo(w, j * dy); ctx.stroke();
+      }
+      // Center axes brighter
+      ctx.strokeStyle = 'rgba(16,185,129,0.45)';
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+      // Sine wave based on time-base (ms/div) and freq (Hz)
+      const totalTimeSec = (cols * state.oscTb) / 1000;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = '#10b981';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const t = (x / w) * totalTimeSec;
+        const y = h / 2 - (h * 0.34) * Math.sin(2 * Math.PI * state.oscFreq * t);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // ==================== LAB 4: INTENSITY & INVERSE-SQUARE ====================
+    const intCanvas = document.getElementById('intensityCanvas');
+    document.getElementById('sliderIntAmp').addEventListener('input', e => {
+      state.intAmp = +e.target.value;
+      document.getElementById('valIntAmp').textContent = state.intAmp.toFixed(1) + '×';
+      state.waveLabsVisited.add(4); drawIntensityCanvas(); updateProgress();
+    });
+    document.getElementById('sliderIntDist').addEventListener('input', e => {
+      state.intDist = +e.target.value;
+      document.getElementById('valIntDist').textContent = state.intDist.toFixed(1) + ' m';
+      state.waveLabsVisited.add(4); drawIntensityCanvas(); updateProgress();
+    });
+
+    function drawIntensityCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = intCanvas.width / dpr;
+      const h = intCanvas.height / dpr;
+      const ctx = intCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const relI = (state.intAmp * state.intAmp) / (state.intDist * state.intDist);
+      document.getElementById('calcRelIntensity').textContent = relI.toFixed(2) + ' × I₀';
+
+      const sx = 55, sy = h / 2;
+      // Expanding wavefront rings
+      for (let r = 1; r <= 4; r++) {
+        const radius = r * 42;
+        ctx.strokeStyle = `rgba(245,158,11,${Math.max(0.12, 0.7 / r)})`;
+        ctx.lineWidth = r === Math.round(state.intDist) ? 2.5 : 1;
+        ctx.beginPath(); ctx.arc(sx, sy, radius, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      }
+      // Point Source
+      ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = Math.min(35, 10 * state.intAmp);
+      ctx.fill(); ctx.shadowBlur = 0;
+
+      // Detector at distance r
+      const detX = sx + state.intDist * 42;
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillRect(detX - 4, sy - 24, 8, 48);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Inter';
+      ctx.fillText(`r = ${state.intDist.toFixed(1)}m`, detX - 20, sy + 42);
+
+      // Glow preview circle on right
+      const glowAlpha = Math.min(1, relI / 2.5);
+      ctx.beginPath(); ctx.arc(w - 55, sy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245,158,11,${Math.max(0.08, glowAlpha)})`;
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#fde68a'; ctx.font = '10px Inter'; ctx.fillText('Brightness', w - 80, sy + 46);
+    }
+
+    // ==================== LAB 5: EM SPECTRUM EXPLORER ====================
+    const emBar = document.getElementById('emSpectrumBar');
+    emBands.forEach(band => {
+      const btn = document.createElement('button');
+      btn.className = `px-2 py-3 rounded-xl border text-xs font-bold transition hover:scale-[1.03] ${band.color}`;
+      btn.textContent = band.name;
+      btn.addEventListener('click', () => {
+        document.getElementById('emTitle').textContent = band.name;
+        document.getElementById('emTrend').textContent = band.trend;
+        document.getElementById('emLambda').textContent = band.lambda;
+        document.getElementById('emFreq').textContent = band.freq;
+        document.getElementById('emUses').textContent = band.uses;
+        state.emLabsVisited.add(5); updateProgress();
+      });
+      emBar.appendChild(btn);
+    });
+
+    // ==================== LAB 6: POLARISATION SIMULATOR ====================
+    const polarCanvas = document.getElementById('polarCanvas');
+    document.getElementById('sliderPolarAngle').addEventListener('input', e => {
+      state.polarAngle = +e.target.value;
+      document.getElementById('valPolarAngle').textContent = state.polarAngle + '°';
+      state.emLabsVisited.add(6); drawPolarCanvas(); updateProgress();
+    });
+    document.getElementById('toggleMicrowaveBtn').addEventListener('click', () => {
+      document.getElementById('microwaveTipBox').classList.toggle('hidden');
+      state.emLabsVisited.add(6); updateProgress();
+    });
+
+    function drawPolarCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = polarCanvas.width / dpr;
+      const h = polarCanvas.height / dpr;
+      const ctx = polarCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const midY = h / 2;
+      const rad = (state.polarAngle * Math.PI) / 180;
+      const transmission = Math.pow(Math.cos(rad), 2);
+      const pct = Math.round(transmission * 100);
+      document.getElementById('valPolarPct').textContent = pct + '%';
+      document.getElementById('polarIntensityBar').style.width = pct + '%';
+
+      // Polariser 1 (Fixed vertical)
+      const p1x = w * 0.28;
+      ctx.fillStyle = 'rgba(6,182,212,0.12)';
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(p1x, midY, 16, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p1x, midY - 46); ctx.lineTo(p1x, midY + 46); ctx.stroke();
+      ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 11px Inter'; ctx.fillText('Polariser (0°)', p1x - 36, midY + 84);
+
+      // Analyser (Rotatable)
+      const p2x = w * 0.65;
+      ctx.fillStyle = 'rgba(139,92,246,0.15)';
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.beginPath(); ctx.ellipse(p2x, midY, 16, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Rotating slit line
+      ctx.beginPath();
+      ctx.moveTo(p2x - Math.sin(rad) * 14, midY - Math.cos(rad) * 46);
+      ctx.lineTo(p2x + Math.sin(rad) * 14, midY + Math.cos(rad) * 46);
+      ctx.stroke();
+      ctx.fillStyle = '#c4b5fd'; ctx.fillText(`Analyser (${state.polarAngle}°)`, p2x - 40, midY + 84);
+
+      // Wave before polariser (unpolarised hint)
+      ctx.strokeStyle = 'rgba(148,163,184,0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, midY); ctx.lineTo(p1x - 16, midY); ctx.stroke();
+
+      // Vertically polarised wave between p1 and p2
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = p1x + 16; x <= p2x - 16; x += 2) {
+        const y = midY - 36 * Math.sin((x - p1x) * 0.08);
+        if (x === p1x + 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Transmitted wave after p2
+      const outAmp = 36 * Math.abs(Math.cos(rad));
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = p2x + 16; x <= w - 24; x += 2) {
+        const y = midY - outAmp * Math.sin((x - p2x) * 0.08);
+        if (x === p2x + 16) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // ==================== LAB 7: REFRACTION & TIR RAY TRACER ====================
+    const refCanvas = document.getElementById('refractCanvas');
+    const medName = n => n <= 1.02 ? 'Air' : n >= 1.45 && n <= 1.6 ? 'Glass' : n >= 1.3 && n <= 1.36 ? 'Water' : n >= 2.3 ? 'Diamond' : '';
+
+    ['sliderN1', 'sliderN2', 'sliderTheta1'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.n1 = +document.getElementById('sliderN1').value;
+        state.n2 = +document.getElementById('sliderN2').value;
+        state.theta1 = +document.getElementById('sliderTheta1').value;
+        state.emLabsVisited.add(7);
+        drawRefractCanvas();
+        updateProgress();
+      });
+    });
+
+    function drawRefractCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = refCanvas.width / dpr;
+      const h = refCanvas.height / dpr;
+      const ctx = refCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const rayLen = Math.min(w * 0.38, h * 0.45);
+
+      // Update slider readouts
+      const nm1 = medName(state.n1), nm2 = medName(state.n2);
+      document.getElementById('valN1').textContent = state.n1.toFixed(2) + (nm1 ? ` (${nm1})` : '');
+      document.getElementById('valN2').textContent = state.n2.toFixed(2) + (nm2 ? ` (${nm2})` : '');
+      document.getElementById('valTheta1').textContent = state.theta1 + '°';
+
+      // Bottom medium shading
+      ctx.fillStyle = state.n2 > state.n1 ? 'rgba(139,92,246,0.18)' : 'rgba(6,182,212,0.08)';
+      ctx.fillRect(0, cy, w, h / 2);
+      // Top medium shading
+      ctx.fillStyle = state.n1 > state.n2 ? 'rgba(6,182,212,0.18)' : 'rgba(15,23,42,0.3)';
+      ctx.fillRect(0, 0, w, h / 2);
+
+      // Boundary line
+      ctx.strokeStyle = 'rgba(148,163,184,0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+
+      // Normal line
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '11px Inter';
+      ctx.fillText('Normal', cx + 6, 24);
+
+      const rad1 = (state.theta1 * Math.PI) / 180;
+      const sinTheta2 = (state.n1 / state.n2) * Math.sin(rad1);
+
+      // Incident Ray
+      const ix = cx - rayLen * Math.sin(rad1);
+      const iy = cy - rayLen * Math.cos(rad1);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+
+      const badge = document.getElementById('tirStatusBadge');
+      const critEl = document.getElementById('calcCritC');
+      const theta2El = document.getElementById('calcTheta2');
+      const noteEl = document.getElementById('boundaryNoteBox');
+
+      if (state.n1 > state.n2) {
+        const critDeg = (Math.asin(state.n2 / state.n1) * 180) / Math.PI;
+        critEl.textContent = critDeg.toFixed(1) + '°';
+        if (sinTheta2 >= 1) {
+          // Total Internal Reflection
+          const rx = cx + rayLen * Math.sin(rad1);
+          const ry = cy - rayLen * Math.cos(rad1);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+          theta2El.textContent = 'TIR!';
+          badge.textContent = 'TOTAL INTERNAL REFLECTION';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 self-start';
+          noteEl.innerHTML = '<strong class="text-rose-300">TIR Occurring!</strong> Because n₁ > n₂ AND θ₁ > C (' + critDeg.toFixed(1) + '°), 100% of light reflects back into medium 1.';
+          return;
+        }
+      } else {
+        critEl.textContent = 'N/A (n₁ ≤ n₂)';
+      }
+
+      // Refracted Ray
+      const rad2 = Math.asin(Math.min(1, sinTheta2));
+      const deg2 = (rad2 * 180) / Math.PI;
+      const tx = cx + rayLen * Math.sin(rad2);
+      const ty = cy + rayLen * Math.cos(rad2);
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+
+      theta2El.textContent = deg2.toFixed(1) + '°';
+      badge.textContent = 'Refracting';
+      badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 self-start';
+
+      if (state.n2 > state.n1) {
+        noteEl.innerHTML = 'Entering <strong class="text-white">higher n</strong>: bends <strong class="text-violet-300">towards the normal</strong>. <strong class="text-emerald-300">Frequency (f) stays constant</strong>; speed v and λ decrease.';
+      } else if (state.n2 < state.n1) {
+        noteEl.innerHTML = 'Entering <strong class="text-white">lower n</strong>: bends <strong class="text-cyan-300">away from the normal</strong>. <strong class="text-emerald-300">Frequency (f) stays constant</strong>; speed v and λ increase.';
+      } else {
+        noteEl.innerHTML = 'Same refractive index (n₁ = n₂): ray travels straight through with no bending.';
+      }
+    }
+
+    // ==================== FLASHCARDS ====================
+    function getFilteredCards() {
+      if (state.cardFilter === 'shaky') {
+        const list = flashcards.filter((_, idx) => state.shakySet.has(idx));
+        return list.length ? list : [];
+      }
+      return flashcards;
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredCards();
+      document.getElementById('filterShakyCards').textContent = `Still Shaky (${state.shakySet.size})`;
+      document.getElementById('flashcardInner').classList.remove('flipped');
+
+      if (!list.length) {
+        document.getElementById('cardCounter').textContent = '0 cards';
+        document.getElementById('cardCategoryBadge').textContent = 'All clear!';
+        document.getElementById('cardFrontText').textContent = 'No shaky cards right now 🎉 Switch back to All Cards.';
+        document.getElementById('cardBackText').textContent = 'Great work!';
+        return;
+      }
+      if (state.cardIndex >= list.length) state.cardIndex = 0;
+      if (state.cardIndex < 0) state.cardIndex = list.length - 1;
+
+      const card = list[state.cardIndex];
+      document.getElementById('cardCounter').textContent = `Card ${state.cardIndex + 1} of ${list.length}`;
+      document.getElementById('cardCategoryBadge').textContent = card.cat;
+      document.getElementById('cardFrontText').textContent = card.q;
+      document.getElementById('cardBackText').textContent = card.a;
+    }
+
+    document.getElementById('flashcardContainer').addEventListener('click', () => {
+      document.getElementById('flashcardInner').classList.toggle('flipped');
+    });
+    document.getElementById('nextCardBtn').addEventListener('click', () => { state.cardIndex++; renderFlashcard(); });
+    document.getElementById('prevCardBtn').addEventListener('click', () => { state.cardIndex--; renderFlashcard(); });
+    document.getElementById('markGotItBtn').addEventListener('click', () => {
+      const list = getFilteredCards(); if (!list.length) return;
+      const realIdx = flashcards.indexOf(list[state.cardIndex]);
+      state.gotItSet.add(realIdx);
+      state.shakySet.delete(realIdx);
+      state.cardIndex++;
+      renderFlashcard(); updateProgress();
+    });
+    document.getElementById('markShakyBtn').addEventListener('click', () => {
+      const list = getFilteredCards(); if (!list.length) return;
+      const realIdx = flashcards.indexOf(list[state.cardIndex]);
+      state.shakySet.add(realIdx);
+      state.gotItSet.delete(realIdx);
+      state.cardIndex++;
+      renderFlashcard(); updateProgress();
+    });
+    document.getElementById('filterAllCards').addEventListener('click', () => {
+      state.cardFilter = 'all'; state.cardIndex = 0;
+      document.getElementById('filterAllCards').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30';
+      document.getElementById('filterShakyCards').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
+      renderFlashcard();
+    });
+    document.getElementById('filterShakyCards').addEventListener('click', () => {
+      state.cardFilter = 'shaky'; state.cardIndex = 0;
+      document.getElementById('filterShakyCards').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      document.getElementById('filterAllCards').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
+      renderFlashcard();
+    });
+
+    // ==================== EXAM PRACTICE QUIZ ====================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      let score = 0, missedCount = 0;
+      quizQuestions.forEach(q => {
+        if (state.quizAnswers[q.id] === q.ans) score++;
+        else if (state.quizAnswers[q.id] !== undefined) missedCount++;
+      });
+      document.getElementById('quizScorePill').textContent = `Score: ${score} / ${quizQuestions.length}`;
+      const retryBtn = document.getElementById('retryMissedBtn');
+      if (missedCount > 0) retryBtn.classList.remove('hidden'); else retryBtn.classList.add('hidden');
+
+      const questionsToShow = state.quizFilterMissed
+        ? quizQuestions.filter(q => state.quizAnswers[q.id] !== undefined && state.quizAnswers[q.id] !== q.ans)
+        : quizQuestions;
+
+      questionsToShow.forEach((item, idx) => {
+        const picked = state.quizAnswers[item.id];
+        const card = document.createElement('div');
+        card.className = 'glass-panel rounded-2xl p-5 space-y-3';
+        let optsHtml = item.options.map((opt, i) => {
+          let cls = 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200';
+          if (picked !== undefined) {
+            if (i === item.ans) cls = 'bg-emerald-500/20 border-emerald-500 text-emerald-200 font-semibold';
+            else if (i === picked && picked !== item.ans) cls = 'bg-rose-500/20 border-rose-500 text-rose-200';
+            else cls = 'bg-slate-900/50 border-slate-800 text-slate-500';
+          }
+          return `<button onclick="selectQuizOption(${item.id}, ${i})" class="w-full text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${String.fromCharCode(65 + i)}) ${opt}</button>`;
+        }).join('');
+
+        let feedbackHtml = '';
+        if (picked !== undefined) {
+          const isCorrect = picked === item.ans;
+          feedbackHtml = `
+            <div class="mt-3 p-3.5 rounded-xl border text-xs space-y-1.5 ${isCorrect ? 'bg-emerald-950/40 border-emerald-700/50 text-emerald-100' : 'bg-rose-950/40 border-rose-700/50 text-rose-100'}">
+              <p class="font-bold">${isCorrect ? '✓ Correct!' : '✗ Not quite — review the worked solution:'}</p>
+              <p class="text-slate-200 leading-relaxed">${item.solution}</p>
+              <p class="text-amber-300 font-medium pt-1">⚠ Exam Trap: ${item.trap}</p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-cyan-400">${item.tag}</span>
+            <span class="text-xs text-slate-500 font-mono">Q${item.id}</span>
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-white leading-snug">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.selectQuizOption = function(qId, optIdx) {
+      state.quizAnswers[qId] = optIdx;
+      state.quizFilterMissed = false;
+      renderQuiz();
+      updateProgress();
+    };
+
+    document.getElementById('retryMissedBtn').addEventListener('click', () => {
+      quizQuestions.forEach(q => {
+        if (state.quizAnswers[q.id] !== undefined && state.quizAnswers[q.id] !== q.ans) {
+          delete state.quizAnswers[q.id];
+        }
+      });
+      renderQuiz();
+      updateProgress();
+    });
+
+    // ==================== INITIALISE ====================
+    window.addEventListener('load', () => {
+      renderFlashcard();
+      renderQuiz();
+      updateWaveReadouts();
+      updateProgress();
+      drawWaveLoop();
+    });
+  </script>
+</body>
+</html>
